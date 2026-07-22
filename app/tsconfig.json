@@ -10,5 +10,5 @@
     "types": ["node", "vitest/globals"],
     "outDir": "dist"
   },
-  "include": ["src", "vitest.config.ts"]
+  "include": ["src", "renderer", "vitest.config.ts"]
 }

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e14;
+    --bg-panel: #10151f;
+    --bg-card: #151b28;
+    --bg-card-hover: #1a2130;
+    --line: #1e2735;
+    --line-bright: #2a3547;
+    --text: #e4e9f2;
+    --text-dim: #7d8aa0;
+    --text-faint: #4a5568;
+
+    --busy: #34d399;      /* 绿 工作中 */
+    --waiting: #fbbf24;   /* 黄 等待 */
+    --error: #f87171;     /* 红 错误 */
+    --completed: #60a5fa; /* 蓝 完成 */
+    --idle: #4a5568;      /* 灰 空闲 */
+
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background:
+      radial-gradient(circle at 15% 0%, rgba(52,211,153,0.04), transparent 40%),
+      radial-gradient(circle at 85% 100%, rgba(96,165,250,0.04), transparent 40%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    min-height: 100vh;
+    padding: 20px;
+    font-feature-settings: "tnum";
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  /* 顶部标题栏 */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: linear-gradient(180deg, var(--bg-panel), rgba(16,21,31,0.6));
+    margin-bottom: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--busy);
+    box-shadow: 0 0 12px var(--busy);
+  }
+  .brand h1 {
+    font-size: 15px; font-weight: 600; letter-spacing: 0.02em;
+  }
+  .brand .sub {
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);
+    letter-spacing: 0.05em;
+  }
+  .topbar-meta {
+    display: flex; gap: 20px; align-items: center;
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-dim);
+  }
+  .topbar-meta .val { color: var(--text); }
+
+  /* 主布局:上下分区 */
+  .layout { display: flex; flex-direction: column; gap: 16px; }
+
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg-panel);
+    overflow: hidden;
+  }
+  .panel-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(255,255,255,0.01);
+  }
+  .panel-head h2 {
+    font-size: 12px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--text-dim);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel-head h2::before {
+    content: ''; width: 3px; height: 13px; border-radius: 2px;
+    background: var(--busy);
+  }
+  .panel-head .count {
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);
+  }
+
+  /* 会话列表 */
+  .sessions { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+
+  .session {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4px 1fr auto auto;
+    gap: 16px;
+    align-items: center;
+    padding: 12px 16px 12px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    transition: background .15s, border-color .15s, transform .15s;
+  }
+  .session:hover { background: var(--bg-card-hover); border-color: var(--line-bright); transform: translateX(2px); }
+
+  /* 左侧状态光带 */
+  .stripe {
+    align-self: stretch; border-radius: 3px;
+    background: var(--idle);
+  }
+  .s-busy .stripe { background: var(--busy); box-shadow: 0 0 10px var(--busy); }
+  .s-waiting .stripe { background: var(--waiting); box-shadow: 0 0 10px var(--waiting); }
+  .s-error .stripe { background: var(--error); box-shadow: 0 0 10px var(--error); }
+  .s-completed .stripe { background: var(--completed); box-shadow: 0 0 10px var(--completed); }
+
+  .s-info { min-width: 0; }
+  .s-name {
+    font-size: 14px; font-weight: 500; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .s-cwd {
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);
+    margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .s-pid {
+    font-family: var(--font-mono); font-size: 10px; color: var(--text-faint);
+    opacity: 0.7;
+  }
+
+  /* 状态徽标 */
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+    padding: 4px 10px; border-radius: 20px;
+    white-space: nowrap;
+  }
+  .badge .dot { width: 6px; height: 6px; border-radius: 50%; }
+  .b-busy { background: rgba(52,211,153,0.12); color: var(--busy); }
+  .b-busy .dot { background: var(--busy); }
+  .b-waiting { background: rgba(251,191,36,0.12); color: var(--waiting); }
+  .b-waiting .dot { background: var(--waiting); }
+  .b-error { background: rgba(248,113,113,0.12); color: var(--error); }
+  .b-error .dot { background: var(--error); }
+  .b-completed { background: rgba(96,165,250,0.12); color: var(--completed); }
+  .b-completed .dot { background: var(--completed); }
+  .b-idle { background: rgba(74,85,104,0.15); color: var(--text-dim); }
+  .b-idle .dot { background: var(--idle); }
+
+  .s-idle-time {
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-dim);
+    text-align: right; min-width: 70px;
+  }
+  .s-idle-time .label { color: var(--text-faint); font-size: 9px; display: block; letter-spacing: 0.05em; }
+
+  /* Token Plan */
+  .quota { padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+  .quota-updated {
+    font-family: var(--font-mono); font-size: 11px; color: var(--text-faint);
+    display: flex; justify-content: space-between;
+  }
+  .qrow {
+    display: grid;
+    grid-template-columns: 90px 1fr 120px 110px;
+    gap: 18px; align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .qrow:last-child { border-bottom: none; }
+  .q-model { font-size: 14px; font-weight: 500; }
+  .q-model .sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); display: block; margin-top: 2px; }
+
+  .bar-wrap { display: flex; align-items: center; gap: 12px; }
+  .bar {
+    flex: 1; height: 10px; border-radius: 6px;
+    background: rgba(255,255,255,0.04);
+    overflow: hidden; position: relative;
+    border: 1px solid var(--line);
+  }
+  .bar-fill { height: 100%; border-radius: 5px; transition: width .4s; }
+  .f-green { background: linear-gradient(90deg, #10b981, var(--busy)); }
+  .f-yellow { background: linear-gradient(90deg, #d97706, var(--waiting)); }
+  .f-red { background: linear-gradient(90deg, #dc2626, var(--error)); }
+  .bar-pct {
+    font-family: var(--font-mono); font-size: 13px; font-weight: 700;
+    min-width: 62px; text-align: right;
+  }
+  .p-green { color: var(--busy); }
+  .p-yellow { color: var(--waiting); }
+  .p-red { color: var(--error); }
+
+  .q-usage, .q-reset {
+    font-family: var(--font-mono); font-size: 12px; color: var(--text-dim);
+  }
+  .q-usage .label, .q-reset .label { color: var(--text-faint); font-size: 9px; display: block; letter-spacing: 0.05em; }
+  .q-reset .val { color: var(--text); }
+
+  .empty {
+    padding: 30px; text-align: center; color: var(--text-faint);
+    font-family: var(--font-mono); font-size: 12px;
+  }
+
+  .foot {
+    margin-top: 16px; text-align: center;
+    font-family: var(--font-mono); font-size: 10px; color: var(--text-faint);
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>CLAUDE MANAGER</h1>
+        <span class="sub">桌面管理 · Claude Code 实时仪表盘</span>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span>活跃会话 <span class="val" id="session-count">0</span></span>
+      <span>全局状态 <span class="val" id="global-status" style="color:var(--idle)">● 空闲</span></span>
+      <span>刷新于 <span class="val" id="updated-at">—</span></span>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <!-- 上:Claude 会话 -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Claude 会话</h2>
+        <span class="count">按优先级排序</span>
+      </div>
+      <div class="sessions" id="sessions">
+        <div class="empty">未检测到会话(是否已安装钩子?)</div>
+      </div>
+    </div>
+
+    <!-- 下:Token Plan -->
+    <div class="panel">
+      <div class="panel-head">
+        <h2 style="--busy:var(--completed)">Token Plan · MiniMax</h2>
+        <span class="count">区间配额 · 按已用量着色</span>
+      </div>
+      <div class="quota" id="quota">
+        <div class="quota-updated">
+          <span>mmx quota show</span>
+          <span>每 60s 刷新</span>
+        </div>
+        <div class="empty">等待数据…</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">关窗不退出,常驻托盘 · 托盘颜色 = 全局状态(红 工作中 / 黄 等待 / 蓝 完成 / 灰 空闲)</div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
