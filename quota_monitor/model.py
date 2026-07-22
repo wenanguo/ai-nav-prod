@@ -3,8 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
-GREEN_THRESHOLD = 50
-RED_THRESHOLD = 20
+# 已用量阈值(按使用量着色):已用 <50 绿、50-80 黄、>80 红
+USED_YELLOW_THRESHOLD = 50
+USED_RED_THRESHOLD = 80
 
 
 class Status(Enum):
@@ -13,10 +14,11 @@ class Status(Enum):
     RED = "red"
 
 
-def status_of(pct: int) -> Status:
-    if pct > GREEN_THRESHOLD:
+def used_status_of(used_pct: int) -> Status:
+    """按已用百分比着色:用得少=绿(安全),用得多=红(告警)。"""
+    if used_pct <= USED_YELLOW_THRESHOLD - 1:
         return Status.GREEN
-    if pct >= RED_THRESHOLD:
+    if used_pct <= USED_RED_THRESHOLD:
         return Status.YELLOW
     return Status.RED
 
@@ -46,9 +48,17 @@ class ModelQuota:
     weekly_reset_ms: int
 
     @property
-    def interval_status(self) -> Status:
-        return status_of(self.interval_remaining_pct)
+    def interval_used_pct(self) -> int:
+        return 100 - self.interval_remaining_pct
 
     @property
-    def weekly_status(self) -> Status:
-        return status_of(self.weekly_remaining_pct)
+    def weekly_used_pct(self) -> int:
+        return 100 - self.weekly_remaining_pct
+
+    @property
+    def interval_used_status(self) -> Status:
+        return used_status_of(self.interval_used_pct)
+
+    @property
+    def weekly_used_status(self) -> Status:
+        return used_status_of(self.weekly_used_pct)

@@ -26,7 +26,7 @@ def test_refresh_success_updates_state():
     table = refresh(state, now="10:00:00", fetch_fn=lambda: _quotas())
     assert state.last_good is not None
     assert state.last_good_time == "10:00:00"
-    assert "general" in _render(table)
+    assert "通用" in _render(table)  # general 渲染为中文
 
 
 def test_refresh_failure_with_last_good_shows_stale():
@@ -39,7 +39,7 @@ def test_refresh_failure_with_last_good_shows_stale():
     table = refresh(state, now="10:01:00", fetch_fn=boom)
     out = _render(table)
     assert "数据过期" in out
-    assert "general" in out  # still showing last good data
+    assert "通用" in out  # still showing last good data (中文名)
 
 
 def test_refresh_failure_without_last_good_shows_error():

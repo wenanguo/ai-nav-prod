@@ -60,7 +60,7 @@ def test_parse_quota_maps_fields():
     assert general.interval_total == 0
     assert general.interval_reset_ms == 11134352
     assert general.weekly_reset_ms == 389134352
-    assert general.interval_status is Status.GREEN
+    assert general.interval_used_status is Status.GREEN  # 剩余98 -> 已用2% -> 绿
 
 
 def test_parse_quota_video_counts():

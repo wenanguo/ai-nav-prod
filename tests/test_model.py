@@ -1,28 +1,29 @@
 from quota_monitor.model import (
-    Status, status_of, format_duration, ModelQuota,
-    GREEN_THRESHOLD, RED_THRESHOLD,
+    Status, used_status_of, format_duration, ModelQuota,
+    USED_YELLOW_THRESHOLD, USED_RED_THRESHOLD,
 )
 
 
 def test_thresholds_values():
-    assert GREEN_THRESHOLD == 50
-    assert RED_THRESHOLD == 20
+    assert USED_YELLOW_THRESHOLD == 50
+    assert USED_RED_THRESHOLD == 80
 
 
-def test_status_of_green_above_50():
-    assert status_of(98) is Status.GREEN
-    assert status_of(51) is Status.GREEN
+def test_used_status_green_below_50():
+    # 已用越少越安全(绿)
+    assert used_status_of(0) is Status.GREEN
+    assert used_status_of(49) is Status.GREEN
 
 
-def test_status_of_yellow_between_20_and_50_inclusive():
-    assert status_of(50) is Status.YELLOW
-    assert status_of(20) is Status.YELLOW
-    assert status_of(35) is Status.YELLOW
+def test_used_status_yellow_between_50_and_80_inclusive():
+    assert used_status_of(50) is Status.YELLOW
+    assert used_status_of(80) is Status.YELLOW
+    assert used_status_of(65) is Status.YELLOW
 
 
-def test_status_of_red_below_20():
-    assert status_of(19) is Status.RED
-    assert status_of(0) is Status.RED
+def test_used_status_red_above_80():
+    assert used_status_of(81) is Status.RED
+    assert used_status_of(100) is Status.RED
 
 
 def test_format_duration_hours_minutes():
@@ -43,11 +44,11 @@ def test_format_duration_zero():
     assert format_duration(0) == "0m"
 
 
-def test_model_quota_status_properties():
+def test_model_quota_used_pct_and_status():
     q = ModelQuota(
         name="general",
-        interval_remaining_pct=98,
-        weekly_remaining_pct=15,
+        interval_remaining_pct=98,   # 已用 2% -> 绿
+        weekly_remaining_pct=15,     # 已用 85% -> 红
         interval_used=0,
         interval_total=0,
         weekly_used=0,
@@ -55,5 +56,7 @@ def test_model_quota_status_properties():
         interval_reset_ms=0,
         weekly_reset_ms=0,
     )
-    assert q.interval_status is Status.GREEN
-    assert q.weekly_status is Status.RED
+    assert q.interval_used_pct == 2
+    assert q.weekly_used_pct == 85
+    assert q.interval_used_status is Status.GREEN
+    assert q.weekly_used_status is Status.RED

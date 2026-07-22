@@ -2,7 +2,9 @@ from rich.console import Console
 from rich.table import Table
 
 from quota_monitor.model import ModelQuota, Status
-from quota_monitor.renderer import STATUS_COLOR, format_usage, build_table
+from quota_monitor.renderer import (
+    STATUS_COLOR, MODEL_NAME_ZH, format_usage, model_name_zh, build_table,
+)
 
 
 def _sample_quotas():
@@ -16,6 +18,17 @@ def test_status_color_mapping():
     assert STATUS_COLOR[Status.GREEN] == "green"
     assert STATUS_COLOR[Status.YELLOW] == "yellow"
     assert STATUS_COLOR[Status.RED] == "red"
+
+
+def test_model_name_zh_known():
+    assert MODEL_NAME_ZH["general"] == "通用"
+    assert MODEL_NAME_ZH["video"] == "视频"
+    assert model_name_zh("general") == "通用"
+    assert model_name_zh("video") == "视频"
+
+
+def test_model_name_zh_unknown_falls_back_to_raw():
+    assert model_name_zh("music") == "music"
 
 
 def test_format_usage_zero_total():
@@ -32,15 +45,20 @@ def test_build_table_returns_table_with_all_rows():
     assert table.row_count == 2
 
 
-def test_build_table_renders_model_names():
+def test_build_table_renders_chinese_names_and_used_pct():
     table = build_table(_sample_quotas(), updated_at="10:32:15", refresh_seconds=60)
     console = Console(width=200)
     with console.capture() as cap:
         console.print(table)
     out = cap.get()
-    assert "general" in out
-    assert "video" in out
-    assert "98%" in out
+    # 中文模型名
+    assert "通用" in out
+    assert "视频" in out
+    assert "general" not in out
+    # 展示已用而非剩余:general 剩余98 -> 已用2%
+    assert "已用 2%" in out
+    # video 剩余15 -> 已用85%
+    assert "已用 85%" in out
 
 
 def test_build_table_shows_stale_warning():
