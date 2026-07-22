@@ -54,16 +54,18 @@ app.whenReady().then(() => {
   let lastQuotas: import('../core/quota.js').ModelQuota[] = []
   let lastViews: import('../core/status-machine.js').SessionView[] = []
 
-  quotaPoller.start((data) => {
-    win?.webContents.send('quota:update', data)
-    if (Array.isArray(data)) { lastQuotas = data; notifier.push(lastViews, lastQuotas) }
-  })
-  statusWatcher.start((views) => {
-    lastViews = views
-    win?.webContents.send('sessions:update', views)
-    const now = new Date().toLocaleTimeString()
-    tray?.update(mergeGlobalStatus(views), views.length, now)
-    notifier.push(lastViews, lastQuotas)
+  win?.webContents.once('did-finish-load', () => {
+    quotaPoller.start((data) => {
+      win?.webContents.send('quota:update', data)
+      if (Array.isArray(data)) { lastQuotas = data; notifier.push(lastViews, lastQuotas) }
+    })
+    statusWatcher.start((views) => {
+      lastViews = views
+      win?.webContents.send('sessions:update', views)
+      const now = new Date().toLocaleTimeString()
+      tray?.update(mergeGlobalStatus(views), views.length, now)
+      notifier.push(lastViews, lastQuotas)
+    })
   })
 
   app.on('window-all-closed', () => { /* 常驻:托盘保持 */ })
