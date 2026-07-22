@@ -1,0 +1,27 @@
+[project]
+name = "quota-monitor"
+version = "0.1.0"
+description = "实时监控 minimax(MiniMax) token plan 各模型的剩余流量"
+readme = "quota_monitor/README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "rich",
+]
+
+[project.scripts]
+quota-monitor = "quota_monitor.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["quota_monitor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

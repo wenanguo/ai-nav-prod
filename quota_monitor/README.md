@@ -5,12 +5,20 @@
 ## 依赖
 
 - Python 3.10+
-- `rich`（`pip install -r requirements.txt`）
+- `rich`（由 `uv` 管理，见下）
 - 本地已安装并登录 `mmx-cli`（数据源）
+
+用 [uv](https://docs.astral.sh/uv/) 管理依赖：
+
+    uv sync
 
 ## 运行
 
-    python -m quota_monitor
+    uv run python -m quota_monitor
+
+或用已注册的入口命令：
+
+    uv run quota-monitor
 
 常驻刷新（默认每 60s），`Ctrl-C` 退出。
 
@@ -29,4 +37,4 @@
 
 ## 测试
 
-    python -m pytest -q
+    uv run pytest -q
