@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import subprocess
 from typing import Callable
 
@@ -40,8 +41,9 @@ def parse_quota(raw: dict) -> list[ModelQuota]:
 
 
 def _default_runner() -> str:
+    executable = shutil.which(MMX_COMMAND[0]) or MMX_COMMAND[0]
     result = subprocess.run(
-        MMX_COMMAND,
+        [executable, *MMX_COMMAND[1:]],
         capture_output=True,
         text=True,
         timeout=COMMAND_TIMEOUT,

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 import time
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -55,6 +56,11 @@ def refresh(
 
 
 def main() -> None:
+    # Windows 控制台默认可能是 GBK,rich 输出 ⚠/框线字符会崩溃;强制 UTF-8。
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except (AttributeError, OSError):
+        pass
     state = MonitorState()
     try:
         with Live(refresh_per_second=4, screen=False) as live:

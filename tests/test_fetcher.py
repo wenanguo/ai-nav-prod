@@ -98,3 +98,30 @@ def test_fetch_raises_when_runner_errors():
 
     with pytest.raises(FetchError):
         fetch(runner=boom)
+
+
+def test_default_runner_resolves_via_which(monkeypatch):
+    import quota_monitor.fetcher as fetcher_mod
+
+    calls = {}
+
+    def fake_which(name):
+        calls["which"] = name
+        return "/resolved/path/mmx.CMD"
+
+    class FakeResult:
+        stdout = "{}"
+
+    def fake_run(cmd, **kwargs):
+        calls["cmd0"] = cmd[0]
+        calls["cmd_tail"] = cmd[1:]
+        return FakeResult()
+
+    monkeypatch.setattr(fetcher_mod.shutil, "which", fake_which)
+    monkeypatch.setattr(fetcher_mod.subprocess, "run", fake_run)
+
+    out = fetcher_mod._default_runner()
+    assert calls["which"] == "mmx"
+    assert calls["cmd0"] == "/resolved/path/mmx.CMD"
+    assert calls["cmd_tail"] == ["quota", "show", "--output", "json"]
+    assert out == "{}"
