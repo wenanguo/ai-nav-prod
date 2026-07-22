@@ -48,7 +48,7 @@ def build_table(
     if stale_since:
         title = f"⚠ 数据过期 (上次成功 {stale_since})   " + title
 
-    table = Table(title=title, expand=True)
+    table = Table(title=title, expand=True, show_lines=True)
     table.add_column("模型", no_wrap=True)
     table.add_column("区间已用", no_wrap=True)
     table.add_column("区间用量", no_wrap=True)

@@ -73,6 +73,12 @@ def test_build_table_hides_weekly_columns():
     assert "周重置" not in out
 
 
+def test_build_table_shows_row_separators():
+    table = build_table(_sample_quotas(), updated_at="10:32:15", refresh_seconds=60)
+    # 行间分隔线,把每个模型分开
+    assert table.show_lines is True
+
+
 def test_build_table_shows_stale_warning():
     table = build_table(
         _sample_quotas(), updated_at="10:32:15", refresh_seconds=60, stale_since="10:30:00"
