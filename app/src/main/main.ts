@@ -19,7 +19,7 @@ function createWindow(): void {
   win = new BrowserWindow({
     width: 900, height: 700, backgroundColor: '#0a0e14',
     webPreferences: {
-      preload: join(__dirname, '../preload.js'),
+      preload: join(__dirname, '../preload.cjs'),
       contextIsolation: true, nodeIntegration: false,
     },
   })

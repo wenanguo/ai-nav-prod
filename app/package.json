@@ -9,7 +9,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "dev": "electron .",
-    "build": "tsc && node -e \"const fs=require('fs');fs.mkdirSync('dist/renderer',{recursive:true});fs.copyFileSync('renderer/index.html','dist/renderer/index.html')\""
+    "build": "tsc && tsc -p tsconfig.preload.json && node -e \"const fs=require('fs');fs.mkdirSync('dist/renderer',{recursive:true});fs.copyFileSync('renderer/index.html','dist/renderer/index.html');fs.copyFileSync('dist-preload/preload.js','dist/src/preload.cjs')\""
   },
   "devDependencies": {
     "electron": "^33.0.0",
