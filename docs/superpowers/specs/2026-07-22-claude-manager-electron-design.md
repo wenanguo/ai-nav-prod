@@ -93,10 +93,11 @@ Setup Hooks 把钩子注册到 `~/.claude/settings.json` 的 `hooks` 段（**合
 
 **多会话合并优先级**：`error > waiting > busy > completed > idle` → 决定托盘全局颜色。
 
-**自愈清理规则**（借鉴 Code Light,抽进纯函数）：
-- >5min 无活动 → 删除会话。
-- completed 仅保留 10s 后清理。
-- （3 秒缓冲已覆盖涛哥方案里 working/waiting 的挂起保护,故不再重复 30s/60s 规则。）
+**自愈清理规则**（借鉴 Code Light,抽进纯函数；2026-07-22 修订为「空闲/完成会话常驻显示」）：
+- **唯一移除规则**：>5min 无新事件 → 删除会话,所有状态一视同仁。
+- **completed**：已去掉 10s TTL。常驻显示 `status='completed'`,同样只受 5min stale 约束（开着但本轮已完成的会话不应突然消失,用户多窗口场景）。
+- **waiting-buffered**：age>=3s 仍映射为 `status='idle'`（3 秒缓冲防抖保留),但 idle 的 view **正常产出、不被丢弃**,常驻显示。
+- **waiting-persistent**：**豁免 stale**（真在等用户确认,可能等很久,不该 5min 消失）；其余状态一视同仁走 5min stale。
 
 **两种黄灯的区别对待**：只有 `waiting-persistent`（真的在等你）才触发「等待确认」提醒；`waiting-buffered`（间隙）不提醒。
 

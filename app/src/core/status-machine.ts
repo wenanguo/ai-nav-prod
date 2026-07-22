@@ -20,7 +20,6 @@ export interface SessionView {
 
 export const BUFFER_MS = 3000
 export const STALE_MS = 300000
-export const COMPLETED_TTL_MS = 10000
 
 const PRIORITY: Record<DisplayStatus, number> = {
   error: 0, waiting: 1, busy: 2, completed: 3, idle: 4,
@@ -48,9 +47,7 @@ export function resolveSessions(events: SessionEvent[], now: number): SessionVie
       case 'error': status = 'error'; break
       case 'waiting-persistent': status = 'waiting'; break
       case 'waiting-buffered': status = age >= BUFFER_MS ? 'idle' : 'waiting'; break
-      case 'completed':
-        if (age > COMPLETED_TTL_MS) continue
-        status = 'completed'; break
+      case 'completed': status = 'completed'; break
       default: status = 'idle'
     }
     out.push({

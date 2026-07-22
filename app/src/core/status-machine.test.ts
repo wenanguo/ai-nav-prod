@@ -1,7 +1,7 @@
 import { it, expect } from 'vitest'
 import {
   resolveSessions, mergeGlobalStatus, sortByPriority,
-  BUFFER_MS, STALE_MS, COMPLETED_TTL_MS,
+  BUFFER_MS, STALE_MS,
   type SessionEvent,
 } from './status-machine'
 
@@ -12,7 +12,6 @@ const ev = (over: Partial<SessionEvent>): SessionEvent => ({
 it('constants', () => {
   expect(BUFFER_MS).toBe(3000)
   expect(STALE_MS).toBe(300000)
-  expect(COMPLETED_TTL_MS).toBe(10000)
 })
 
 it('busy stays busy', () => {
@@ -56,11 +55,28 @@ it('error maps to error', () => {
   expect(v[0].status).toBe('error')
 })
 
-it('completed within TTL shows completed, after TTL dropped', () => {
+it('completed persists past old 10s TTL, shows completed', () => {
   const within = resolveSessions([ev({ state: 'completed', timestamp: 1000 })], 1000 + 5000)
   expect(within[0].status).toBe('completed')
-  const after = resolveSessions([ev({ state: 'completed', timestamp: 1000 })], 1000 + COMPLETED_TTL_MS + 1)
-  expect(after).toHaveLength(0)
+  const pastTtl = resolveSessions([ev({ state: 'completed', timestamp: 1000 })], 1000 + 15000)
+  expect(pastTtl).toHaveLength(1)
+  expect(pastTtl[0].status).toBe('completed')
+})
+
+it('completed dropped only after stale (>5min)', () => {
+  const stale = resolveSessions([ev({ state: 'completed', timestamp: 1000 })], 1000 + STALE_MS + 1)
+  expect(stale).toHaveLength(0)
+})
+
+it('idle session (waiting-buffered after 3s) persists as idle, not dropped', () => {
+  const v = resolveSessions([ev({ state: 'waiting-buffered', timestamp: 1000 })], 1000 + 5000)
+  expect(v).toHaveLength(1)
+  expect(v[0].status).toBe('idle')
+})
+
+it('idle session (>5min no activity) dropped', () => {
+  const v = resolveSessions([ev({ state: 'waiting-buffered', timestamp: 1000 })], 1000 + STALE_MS + 1)
+  expect(v).toHaveLength(0)
 })
 
 it('stale session (>5min no activity) dropped', () => {
