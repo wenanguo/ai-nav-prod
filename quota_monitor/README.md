@@ -1,0 +1,32 @@
+# quota_monitor
+
+实时监控 minimax（MiniMax）token plan 各模型的剩余流量。
+
+## 依赖
+
+- Python 3.10+
+- `rich`（`pip install -r requirements.txt`）
+- 本地已安装并登录 `mmx-cli`（数据源）
+
+## 运行
+
+    python -m quota_monitor
+
+常驻刷新（默认每 60s），`Ctrl-C` 退出。
+
+## 阈值
+
+区间剩余百分比决定颜色：>50 绿、20–50 黄、<20 红。
+
+## 架构
+
+- `fetcher.py` — 调用 `mmx quota show --output json` 并解析成 `ModelQuota`
+- `model.py` — 数据模型与阈值/状态逻辑
+- `renderer.py` — `rich` 终端表格
+- `__main__.py` — 取数→渲染→睡眠 循环 + 容错
+
+将来接墨水屏/红绿灯：新增一个渲染器消费 `list[ModelQuota]`，`fetcher`/`model` 不动。
+
+## 测试
+
+    python -m pytest -q
