@@ -34,3 +34,16 @@ it('installHooks backs up then writes merged', () => {
   expect(written.env).toEqual({ A: '1' })
   expect(written.hooks.UserPromptSubmit).toBeDefined()
 })
+
+it('installHooks with no existing file writes no backup and creates hooks', () => {
+  const writes: Record<string, string> = {}
+  const fs = {
+    existsSync: () => false,
+    readFileSync: () => { throw new Error('should not read') },
+    writeFileSync: (p: string, c: string) => { writes[p] = c },
+  }
+  installHooks('/s/settings.json', '/x/set-state.mjs', fs as any, 111)
+  expect(writes['/s/settings.json.bak-111']).toBeUndefined()  // 无备份
+  const written = JSON.parse(writes['/s/settings.json'])
+  expect(written.hooks.UserPromptSubmit).toBeDefined()
+})

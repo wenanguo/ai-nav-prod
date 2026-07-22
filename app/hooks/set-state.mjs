@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 由 Claude Code 生命周期钩子调用。用法: node set-state.mjs <defaultState>
 // stdin 是 Claude Code 传入的 JSON(session_id, cwd, hook_event_name, tool_name)。
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -9,7 +9,7 @@ const ASK_TOOLS = new Set(['AskUserQuestion', 'AskFollowupQuestion'])
 
 function readStdin() {
   try {
-    return require('node:fs').readFileSync(0, 'utf8')
+    return readFileSync(0, 'utf8')
   } catch {
     return ''
   }

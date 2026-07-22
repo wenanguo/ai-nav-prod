@@ -35,11 +35,11 @@ export function installHooks(
   fs: FsLike,
   now: number,
 ): void {
-  const existing = fs.existsSync(settingsPath)
-    ? JSON.parse(fs.readFileSync(settingsPath, 'utf8'))
-    : {}
-  if (fs.existsSync(settingsPath)) {
-    fs.writeFileSync(`${settingsPath}.bak-${now}`, fs.readFileSync(settingsPath, 'utf8'))
+  const exists = fs.existsSync(settingsPath)
+  const raw = exists ? fs.readFileSync(settingsPath, 'utf8') : '{}'
+  const existing = JSON.parse(raw)
+  if (exists) {
+    fs.writeFileSync(`${settingsPath}.bak-${now}`, raw)
   }
   const merged = mergeSettings(existing, buildHooksConfig(scriptPath))
   fs.writeFileSync(settingsPath, JSON.stringify(merged, null, 2))
