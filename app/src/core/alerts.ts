@@ -14,7 +14,9 @@ export interface AlertSnapshot {
 
 export function snapshot(views: SessionView[], quotas: ModelQuota[]): AlertSnapshot {
   return {
-    waitingSessionIds: views.filter((v) => v.status === 'waiting').map((v) => v.sessionId),
+    waitingSessionIds: views
+      .filter((v) => v.status === 'waiting' && v.isPersistentWaiting === true)
+      .map((v) => v.sessionId),
     redModels: quotas.filter((q) => usedStatus(usedPct(q.intervalRemainingPct)) === 'red').map((q) => q.name),
   }
 }

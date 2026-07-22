@@ -35,6 +35,22 @@ it('waiting-persistent never times out', () => {
   expect(v[0].status).toBe('waiting')
 })
 
+it('waiting-persistent view is marked isPersistentWaiting', () => {
+  const v = resolveSessions([ev({ state: 'waiting-persistent', timestamp: 1000 })], 2000)
+  expect(v[0].isPersistentWaiting).toBe(true)
+})
+
+it('waiting-buffered within 3s is NOT marked isPersistentWaiting', () => {
+  const v = resolveSessions([ev({ state: 'waiting-buffered', timestamp: 1000 })], 1000 + 2000)
+  expect(v[0].status).toBe('waiting')
+  expect(v[0].isPersistentWaiting).not.toBe(true)
+})
+
+it('busy view is not marked isPersistentWaiting', () => {
+  const v = resolveSessions([ev({ state: 'busy', timestamp: 1000 })], 1500)
+  expect(v[0].isPersistentWaiting).not.toBe(true)
+})
+
 it('error maps to error', () => {
   const v = resolveSessions([ev({ state: 'error', timestamp: 1000 })], 1500)
   expect(v[0].status).toBe('error')

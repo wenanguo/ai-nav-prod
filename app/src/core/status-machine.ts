@@ -15,6 +15,7 @@ export interface SessionView {
   name: string
   status: DisplayStatus
   lastActivityMs: number
+  isPersistentWaiting?: boolean
 }
 
 export const BUFFER_MS = 3000
@@ -52,7 +53,14 @@ export function resolveSessions(events: SessionEvent[], now: number): SessionVie
         status = 'completed'; break
       default: status = 'idle'
     }
-    out.push({ sessionId: e.sessionId, cwd: e.cwd, name: e.name, status, lastActivityMs: age })
+    out.push({
+      sessionId: e.sessionId,
+      cwd: e.cwd,
+      name: e.name,
+      status,
+      lastActivityMs: age,
+      isPersistentWaiting: e.state === 'waiting-persistent' ? true : undefined,
+    })
   }
   return out
 }
