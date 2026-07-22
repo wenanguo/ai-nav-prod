@@ -16,7 +16,7 @@ MODEL_NAME_ZH: dict[str, str] = {
     "video": "视频",
 }
 
-BAR_WIDTH = 10
+BAR_WIDTH = 24
 
 
 def model_name_zh(name: str) -> str:
@@ -48,23 +48,17 @@ def build_table(
     if stale_since:
         title = f"⚠ 数据过期 (上次成功 {stale_since})   " + title
 
-    table = Table(title=title, expand=False)
+    table = Table(title=title, expand=True)
     table.add_column("模型", no_wrap=True)
     table.add_column("区间已用", no_wrap=True)
-    table.add_column("周已用", no_wrap=True)
     table.add_column("区间用量", no_wrap=True)
-    table.add_column("周用量", no_wrap=True)
     table.add_column("区间重置", no_wrap=True)
-    table.add_column("周重置", no_wrap=True)
 
     for q in quotas:
         table.add_row(
             model_name_zh(q.name),
             _used_bar(q.interval_used_pct, q.interval_used_status),
-            _used_bar(q.weekly_used_pct, q.weekly_used_status),
             format_usage(q.interval_used, q.interval_total),
-            format_usage(q.weekly_used, q.weekly_total),
             format_duration(q.interval_reset_ms),
-            format_duration(q.weekly_reset_ms),
         )
     return table

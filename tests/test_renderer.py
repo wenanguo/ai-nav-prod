@@ -57,8 +57,20 @@ def test_build_table_renders_chinese_names_and_used_pct():
     assert "general" not in out
     # 展示已用而非剩余:general 剩余98 -> 已用2%
     assert "已用 2%" in out
-    # video 剩余15 -> 已用85%
-    assert "已用 85%" in out
+
+
+def test_build_table_hides_weekly_columns():
+    table = build_table(_sample_quotas(), updated_at="10:32:15", refresh_seconds=60)
+    # 只保留区间相关列:模型 / 区间已用 / 区间用量 / 区间重置
+    assert table.columns[0].header == "模型"
+    assert [c.header for c in table.columns] == ["模型", "区间已用", "区间用量", "区间重置"]
+    console = Console(width=200)
+    with console.capture() as cap:
+        console.print(table)
+    out = cap.get()
+    assert "周已用" not in out
+    assert "周用量" not in out
+    assert "周重置" not in out
 
 
 def test_build_table_shows_stale_warning():
