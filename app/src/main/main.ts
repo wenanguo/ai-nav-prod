@@ -6,6 +6,7 @@ import * as fs from 'node:fs'
 import { QuotaPoller } from './quota-poller.js'
 import { StatusWatcher } from './status-watcher.js'
 import { AppTray } from './tray.js'
+import { Notifier } from './notifier.js'
 import { installHooks } from './hooks-installer.js'
 import { mergeGlobalStatus } from '../core/status-machine.js'
 
@@ -49,11 +50,20 @@ app.whenReady().then(() => {
 
   const quotaPoller = new QuotaPoller()
   const statusWatcher = new StatusWatcher()
-  quotaPoller.start((data) => win?.webContents.send('quota:update', data))
+  const notifier = new Notifier()
+  let lastQuotas: import('../core/quota.js').ModelQuota[] = []
+  let lastViews: import('../core/status-machine.js').SessionView[] = []
+
+  quotaPoller.start((data) => {
+    win?.webContents.send('quota:update', data)
+    if (Array.isArray(data)) { lastQuotas = data; notifier.push(lastViews, lastQuotas) }
+  })
   statusWatcher.start((views) => {
+    lastViews = views
     win?.webContents.send('sessions:update', views)
     const now = new Date().toLocaleTimeString()
     tray?.update(mergeGlobalStatus(views), views.length, now)
+    notifier.push(lastViews, lastQuotas)
   })
 
   app.on('window-all-closed', () => { /* 常驻:托盘保持 */ })
