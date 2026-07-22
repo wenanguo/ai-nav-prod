@@ -124,7 +124,7 @@ Setup Hooks 把钩子注册到 `~/.claude/settings.json` 的 `hooks` 段（**合
   - 红 = busy（工作中）
   - 黄 = waiting（等待）
   - 绿 = idle（空闲）
-  - 蓝 = completed（完成,10s 后回灰）
+  - 蓝 = completed（完成,常驻显示直到 5min 无活动）
   - 灰 = 无会话
 - 悬停 tooltip：全局状态 + 活跃会话数 + 最后更新时间。
 - 菜单：显示/隐藏主窗口、安装钩子(Setup Hooks)、开机自启(可选)、退出。
