@@ -1,5 +1,5 @@
-import type { SessionView } from './status-machine'
-import { type ModelQuota, usedPct, usedStatus } from './quota'
+import type { SessionView } from './status-machine.js'
+import { type ModelQuota, usedPct, usedStatus } from './quota.js'
 
 export interface Alert {
   kind: 'waiting' | 'quota'
