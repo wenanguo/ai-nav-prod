@@ -6,6 +6,13 @@ export interface ModePlan {
   miniVisible: boolean
 }
 
+export function computeModeFromPlan(plan: ModePlan): Mode {
+  if (plan.detailVisible && plan.miniVisible) return 'both-visible'
+  if (plan.detailVisible) return 'detail'
+  if (plan.miniVisible) return 'mini'
+  return 'both-hidden'
+}
+
 export function plan(
   prev: Mode,
   target: 'detail' | 'mini',

@@ -10,7 +10,7 @@ import { Notifier } from './notifier.js'
 import { installHooks } from './hooks-installer.js'
 import { mergeGlobalStatus } from '../core/status-machine.js'
 import { MiniWindow } from './mini-window.js'
-import { plan as planMode, type Mode } from './mini-mode-state.js'
+import { plan as planMode, computeModeFromPlan, type Mode } from './mini-mode-state.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 let mainWin: BrowserWindow | null = null
@@ -58,9 +58,7 @@ function sendAll(channel: string, payload: unknown): void {
 
 function switchMode(target: 'detail' | 'mini'): void {
   const { plan: p } = planMode(mode, target)
-  mode = p.detailVisible && p.miniVisible ? 'both-visible'
-    : p.detailVisible ? 'detail'
-    : p.miniVisible ? 'mini' : 'both-hidden'
+  mode = computeModeFromPlan(p)
   if (p.detailVisible) mainWin?.show(); else mainWin?.hide()
   if (p.miniVisible) mini?.show(); else mini?.hide()
   if (mini?.win?.isVisible()) {
