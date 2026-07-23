@@ -27,7 +27,9 @@ function setCount(n: number) {
 
 function usedPct(remaining: number) { return Math.max(0, Math.min(100, 100 - remaining)) }
 
-function colorClass(p: number) { return p >= 80 ? 'r' : p >= 50 ? 'y' : 'g' }
+function usedStatus(u: number): 'green' | 'yellow' | 'red' {
+  return u <= 49 ? 'green' : u <= 80 ? 'yellow' : 'red'
+}
 
 function renderQuota(data: unknown) {
   const fill = document.getElementById('q-fill')!
@@ -46,8 +48,8 @@ function renderQuota(data: unknown) {
   const urgent = pickMostUrgent(data as { name: string; intervalRemainingPct: number; intervalResetMs: number }[])
   if (!urgent) { fill.style.width = '0%'; nameEl.textContent = '—'; resetEl.textContent = '—'; return }
   const p = usedPct(urgent.intervalRemainingPct)
-  const cls = colorClass(p)
-  fill.className = 'fill ' + cls
+  const st = usedStatus(p)
+  fill.className = 'fill f-' + st
   nameEl.textContent = urgent.name
   resetEl.textContent = formatReset(urgent.intervalResetMs)
   fill.style.width = p + '%'
