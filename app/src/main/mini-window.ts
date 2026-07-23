@@ -31,7 +31,6 @@ export interface MiniWindowDeps {
 export class MiniWindow {
   readonly win: BrowserWindow
   private hiddenSide: 'left' | 'right' | null = null
-  private dragStartPos: { x: number; y: number } | null = null
   private displays: DisplayLike[]
   private statePath: string
   private fs: MiniWindowDeps['fs']
@@ -94,18 +93,18 @@ export class MiniWindow {
 
   moveBy(dx: number, dy: number): void {
     if (this.hiddenSide) this.restoreFromHidden()
-    if (!this.dragStartPos) this.dragStartPos = { x: this.win.getBounds().x, y: this.win.getBounds().y }
-    const start = this.dragStartPos
-    this.win.setPosition(start.x + dx, start.y + dy)
+    // Apply incrementally to the *current* bounds each frame, never rely on a
+    // remembered start point — that started stale when setPosition's effect
+    // lagged or when an animation ticked concurrently.
+    const b = this.win.getBounds()
+    this.win.setPosition(b.x + dx, b.y + dy)
   }
 
   onDragStart(): void {
-    this.dragStartPos = null
     if (this.hiddenSide) this.restoreFromHidden()
   }
 
   onMouseUp(): void {
-    this.dragStartPos = null
     this.persistBounds()
     this.maybeSnap()
   }
