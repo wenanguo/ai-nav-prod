@@ -4,6 +4,7 @@ import { pickMostUrgent } from '../src/core/model-picker.js'
 type Status = 'idle' | 'busy' | 'waiting' | 'error'
 
 const NAME_ZH: Record<string, string> = { general: '通用', video: '视频', image: '图像' }
+const STATE_ZH: Record<Status, string> = { idle: '空闲', busy: '工作中', waiting: '等待', error: '出错' }
 
 function setLight(on: Status) {
   const ids = ['g', 'y', 'r'] as const
@@ -16,7 +17,7 @@ function setLight(on: Status) {
     if (!el) continue
     el.classList.toggle('on', k === active)
   }
-  document.getElementById('t-status')!.textContent = on
+  document.getElementById('t-status')!.textContent = STATE_ZH[on] ?? on
   document.getElementById('t-dot')!.style.background =
     on === 'busy' || on === 'error' ? '#f85149' :
     on === 'waiting' ? '#d29922' :
