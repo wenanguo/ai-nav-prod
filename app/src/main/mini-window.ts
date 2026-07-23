@@ -72,7 +72,6 @@ export class MiniWindow {
       this.hide()
     })
 
-    this.mouseInterval = setInterval(() => this.pollCursor(), 150)
   }
 
   // Quit marker is supplied by main.ts; we provide a hook for [×].
@@ -131,6 +130,7 @@ export class MiniWindow {
 
   startHideAnimation(side: 'left' | 'right'): void {
     this.hiddenSide = side
+    this.startCursorWatcher()
     const target = this.computeHiddenBounds(side)
     const start = this.win.getBounds()
     const startedAt = Date.now()
@@ -162,6 +162,16 @@ export class MiniWindow {
     this.win.setBounds({ x: target.x, y: b.y, width: 180, height: b.height })
     this.win.setIgnoreMouseEvents(false)
     this.hiddenSide = null
+    this.stopCursorWatcher()
+  }
+
+  private startCursorWatcher(): void {
+    if (!this.mouseInterval) this.mouseInterval = setInterval(() => this.pollCursor(), 150)
+  }
+
+  private stopCursorWatcher(): void {
+    if (this.mouseInterval) clearInterval(this.mouseInterval)
+    this.mouseInterval = null
   }
 
   private pollCursor(): void {
@@ -182,6 +192,6 @@ export class MiniWindow {
   }
 
   dispose(): void {
-    if (this.mouseInterval) clearInterval(this.mouseInterval)
+    this.stopCursorWatcher()
   }
 }
