@@ -31,19 +31,25 @@ function colorClass(p: number) { return p >= 80 ? 'r' : p >= 50 ? 'y' : 'g' }
 
 function renderQuota(data: unknown) {
   const fill = document.getElementById('q-fill')!
-  const pctEl = document.getElementById('q-pct')!
   const nameEl = document.getElementById('q-name')!
-  if (!Array.isArray(data) || data.length === 0) {
-    fill.style.width = '0%'; pctEl.textContent = '—%'; nameEl.textContent = '—'; return
+  const resetEl = document.getElementById('q-reset')!
+  const formatReset = (ms: number | undefined) => {
+    if (!(ms && ms > 0)) return '—'
+    const s = Math.floor(ms / 1000)
+    if (s >= 3600) { const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); return h + 'h ' + m + 'm' }
+    if (s >= 60) return Math.floor(s / 60) + 'm'
+    return s + 's'
   }
-  const urgent = pickMostUrgent(data as { name: string; intervalRemainingPct: number }[])
-  if (!urgent) { fill.style.width = '0%'; pctEl.textContent = '—%'; nameEl.textContent = '—'; return }
+  if (!Array.isArray(data) || data.length === 0) {
+    fill.style.width = '0%'; nameEl.textContent = '—'; resetEl.textContent = '—'; return
+  }
+  const urgent = pickMostUrgent(data as { name: string; intervalRemainingPct: number; intervalResetMs: number }[])
+  if (!urgent) { fill.style.width = '0%'; nameEl.textContent = '—'; resetEl.textContent = '—'; return }
   const p = usedPct(urgent.intervalRemainingPct)
   const cls = colorClass(p)
   fill.className = 'fill ' + cls
-  pctEl.className = 'pct ' + cls
-  pctEl.textContent = p + '%'
   nameEl.textContent = urgent.name
+  resetEl.textContent = formatReset(urgent.intervalResetMs)
   fill.style.width = p + '%'
 }
 

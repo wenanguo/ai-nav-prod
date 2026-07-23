@@ -28,7 +28,7 @@
     #quota .fill.g { background: #3fb950; }
     #quota .fill.y { background: #d29922; }
     #quota .fill.r { background: #f85149; }
-    #quota .pct.g { color: #3fb950; } #quota .pct.y { color: #d29922; } #quota .pct.r { color: #f85149; }
+    #quota .reset { font-size: 9px; color: var(--text-dim); font-family: ui-monospace monospace; }
   </style>
 </head>
 <body>
@@ -44,8 +44,8 @@
         <div class="bulb r" id="L-r"></div>
       </div>
       <div id="quota">
-        <div class="row"><span id="q-name">—</span><span class="pct" id="q-pct">—%</span></div>
         <div class="bar"><div class="fill" id="q-fill" style="width:0%"></div></div>
+        <div class="row"><span id="q-name">—</span><span class="reset" id="q-reset">—</span></div>
       </div>
     </div>
   </div>
