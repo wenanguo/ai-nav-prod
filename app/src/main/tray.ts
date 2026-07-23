@@ -29,7 +29,6 @@ export class AppTray {
     this.tray.setImage(dotIcon(COLOR[status]))
     this.tray.setToolTip(`Claude Manager · ${status} · ${sessionCount} 会话 · ${updatedAt}`)
     this.tray.setContextMenu(Menu.buildFromTemplate([
-      { label: '显示 / 隐藏窗口', click: this.onToggleWindow },
       { label: 'Mini 模式', click: () => this.onSwitchToMini() },
       { label: '详细模式', click: () => this.onSwitchToDetail() },
       { type: 'separator' },
