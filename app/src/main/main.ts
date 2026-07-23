@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, ipcMain, screen } from 'electron'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
@@ -9,29 +9,33 @@ import { AppTray } from './tray.js'
 import { Notifier } from './notifier.js'
 import { installHooks } from './hooks-installer.js'
 import { mergeGlobalStatus } from '../core/status-machine.js'
+import { MiniWindow } from './mini-window.js'
+import { plan as planMode, type Mode } from './mini-mode-state.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
-let win: BrowserWindow | null = null
+let mainWin: BrowserWindow | null = null
+let mini: MiniWindow | null = null
+let mode: Mode = 'detail'
 let tray: AppTray | null = null
 let quitting = false
 
-function createWindow(): void {
-  win = new BrowserWindow({
+function createMainWindow(): void {
+  mainWin = new BrowserWindow({
     width: 900, height: 700, backgroundColor: '#0a0e14',
     webPreferences: {
       preload: join(__dirname, '../preload.cjs'),
       contextIsolation: true, nodeIntegration: false,
     },
   })
-  win.loadFile(join(__dirname, '../../renderer/index.html'))
-  win.on('close', (e) => {
-    if (!quitting) { e.preventDefault(); win?.hide() }
+  mainWin.loadFile(join(__dirname, '../../renderer/index.html'))
+  mainWin.on('close', (e) => {
+    if (!quitting) { e.preventDefault(); mainWin?.hide() }
   })
 }
 
 function toggleWindow(): void {
-  if (!win) return
-  win.isVisible() ? win.hide() : win.show()
+  if (!mainWin) return
+  mainWin.isVisible() ? mainWin.hide() : mainWin.show()
 }
 
 function setupHooks(): void {
@@ -44,9 +48,39 @@ function setupHooks(): void {
   }, Date.now())
 }
 
+function sendAll(channel: string, payload: unknown): void {
+  for (const w of [mainWin, mini?.win]) {
+    if (w && !w.isDestroyed() && w.isVisible()) w.webContents.send(channel, payload)
+  }
+}
+
+function switchMode(target: 'detail' | 'mini'): void {
+  const { plan: p } = planMode(mode, target)
+  mode = p.detailVisible && p.miniVisible ? 'both-visible'
+    : p.detailVisible ? 'detail'
+    : p.miniVisible ? 'mini' : 'both-hidden'
+  if (p.detailVisible) mainWin?.show(); else mainWin?.hide()
+  if (p.miniVisible) mini?.show(); else mini?.hide()
+}
+
 app.whenReady().then(() => {
-  createWindow()
-  tray = new AppTray(toggleWindow, setupHooks, () => { quitting = true; app.quit() })
+  createMainWindow()
+  mini = new MiniWindow({
+    preloadPath: join(__dirname, '../preload.cjs'),
+    rendererIndexPath: join(__dirname, '../../renderer/mini.html'),
+    statePath: join(app.getPath('userData'), 'mini-window-state.json'),
+    displays: screen.getAllDisplays(),
+    fs: {
+      readFileSync: (p) => fs.readFileSync(p, 'utf8'),
+      writeFileSync: (p, s) => fs.writeFileSync(p, s),
+      existsSync: (p) => fs.existsSync(p),
+    },
+    screenApi: { getCursorScreenPoint: () => screen.getCursorScreenPoint() },
+    setQuitting: (v) => { quitting = v },
+  })
+  tray = new AppTray(toggleWindow, setupHooks, () => { quitting = true; app.quit() },
+    () => switchMode('mini'),
+    () => switchMode('detail'))
 
   const quotaPoller = new QuotaPoller()
   const statusWatcher = new StatusWatcher()
@@ -54,14 +88,14 @@ app.whenReady().then(() => {
   let lastQuotas: import('../core/quota.js').ModelQuota[] = []
   let lastViews: import('../core/status-machine.js').SessionView[] = []
 
-  win?.webContents.once('did-finish-load', () => {
+  mainWin?.webContents.once('did-finish-load', () => {
     quotaPoller.start((data) => {
-      win?.webContents.send('quota:update', data)
+      sendAll('quota:update', data)
       if (Array.isArray(data)) { lastQuotas = data; notifier.push(lastViews, lastQuotas) }
     })
     statusWatcher.start((views) => {
       lastViews = views
-      win?.webContents.send('sessions:update', views)
+      sendAll('sessions:update', views)
       const now = new Date().toLocaleTimeString()
       tray?.update(mergeGlobalStatus(views), views.length, now)
       notifier.push(lastViews, lastQuotas)

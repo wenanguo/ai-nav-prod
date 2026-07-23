@@ -18,6 +18,8 @@ export class AppTray {
     private onToggleWindow: () => void,
     private onSetupHooks: () => void,
     private onQuit: () => void,
+    private onSwitchToMini: () => void,
+    private onSwitchToDetail: () => void,
   ) {
     this.tray = new Tray(dotIcon(COLOR.idle))
     this.update('idle', 0, '--')
@@ -28,6 +30,9 @@ export class AppTray {
     this.tray.setToolTip(`Claude Manager · ${status} · ${sessionCount} 会话 · ${updatedAt}`)
     this.tray.setContextMenu(Menu.buildFromTemplate([
       { label: '显示 / 隐藏窗口', click: this.onToggleWindow },
+      { label: 'Mini 模式', click: () => this.onSwitchToMini() },
+      { label: '详细模式', click: () => this.onSwitchToDetail() },
+      { type: 'separator' },
       { label: '安装钩子 (Setup Hooks)', click: this.onSetupHooks },
       { type: 'separator' },
       { label: '退出', click: this.onQuit },
