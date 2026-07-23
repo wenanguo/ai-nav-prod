@@ -16,12 +16,12 @@
     #title .ctrl { display: flex; gap: 4px; }
     #title .ctrl span { cursor: pointer; padding: 0 3px; }
     #title .ctrl span:hover { color: #58a6ff; }
-    #body { display: grid; grid-template-columns: 18px 1fr; column-gap: 6px; align-items: center; }
-    #lights { display: flex; flex-direction: column; gap: 1px; }
-    #lights .bulb { width: 8px; height: 8px; border-radius: 50%; background: #1c2128; }
-    #lights .bulb.on.g { background: #3fb950; box-shadow: 0 0 4px #3fb950; }
-    #lights .bulb.on.y { background: #d29922; box-shadow: 0 0 4px #d29922; }
-    #lights .bulb.on.r { background: #f85149; box-shadow: 0 0 4px #f85149; animation: busy-blink 1s ease-in-out infinite; }
+    #body { display: grid; grid-template-columns: 22px 1fr; column-gap: 6px; align-items: center; }
+    #lights { display: flex; flex-direction: column; gap: 2px; }
+    #lights .bulb { width: 12px; height: 12px; border-radius: 50%; background: #1c2128; }
+    #lights .bulb.on.g { background: #3fb950; box-shadow: 0 0 6px #3fb950; }
+    #lights .bulb.on.y { background: #d29922; box-shadow: 0 0 6px #d29922; }
+    #lights .bulb.on.r { background: #f85149; box-shadow: 0 0 6px #f85149; animation: busy-blink 1s ease-in-out infinite; }
     @keyframes busy-blink {
       0%, 100% { opacity: 1; }
       50%      { opacity: 0.5; }
