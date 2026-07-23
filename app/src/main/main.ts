@@ -11,6 +11,7 @@ import { installHooks } from './hooks-installer.js'
 import { mergeGlobalStatus } from '../core/status-machine.js'
 import { MiniWindow } from './mini-window.js'
 import { plan as planMode, computeModeFromPlan, type Mode } from './mini-mode-state.js'
+import { readPersistedMode, writePersistedMode } from './mode-state-persistence.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 let mainWin: BrowserWindow | null = null
@@ -65,10 +66,24 @@ function switchMode(target: 'detail' | 'mini'): void {
     sendAll('quota:update', lastQuotas)
     sendAll('sessions:update', lastViews)
   }
+  try {
+    writePersistedMode(
+      join(app.getPath('userData'), 'mode-state.json'),
+      { writeFileSync: (p, s) => fs.writeFileSync(p, s) },
+      mode,
+    )
+  } catch { /* 写失败不影响内存中模式的正确性 */ }
 }
 
 app.whenReady().then(() => {
+  const persistedMode: Mode = readPersistedMode(
+    join(app.getPath('userData'), 'mode-state.json'),
+    { readFileSync: (p) => fs.readFileSync(p, 'utf8') },
+  ) ?? 'detail'
+  mode = persistedMode
+
   createMainWindow()
+  if (mode !== 'detail' && mode !== 'both-visible') mainWin?.hide()
   mini = new MiniWindow({
     preloadPath: join(__dirname, '../preload.cjs'),
     rendererIndexPath: join(__dirname, '../../renderer/mini.html'),
@@ -83,6 +98,7 @@ app.whenReady().then(() => {
     setQuitting: (v) => { quitting = v },
     isQuitting: () => quitting,
   })
+  if (mode === 'mini' || mode === 'both-visible') mini.show()
   tray = new AppTray(toggleWindow, setupHooks, () => { quitting = true; mini?.dispose(); app.quit() },
     () => switchMode('mini'),
     () => switchMode('detail'))
