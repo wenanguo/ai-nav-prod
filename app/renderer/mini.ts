@@ -3,6 +3,8 @@ import { pickMostUrgent } from '../src/core/model-picker.js'
 
 type Status = 'idle' | 'busy' | 'waiting' | 'error'
 
+const NAME_ZH: Record<string, string> = { general: '通用', video: '视频', image: '图像' }
+
 function setLight(on: Status) {
   const ids = ['g', 'y', 'r'] as const
   const map: Record<Status, 'g' | 'y' | 'r' | null> = {
@@ -51,7 +53,7 @@ function renderQuota(data: unknown) {
   const p = usedPct(urgent.intervalRemainingPct)
   const st = usedStatus(p)
   fill.className = 'fill f-' + st
-  nameEl.textContent = urgent.name
+  nameEl.textContent = NAME_ZH[urgent.name] ?? urgent.name
   pctEl.textContent = p + '%'
   pctEl.className = 'pct f-' + st
   resetEl.textContent = formatReset(urgent.intervalResetMs)
