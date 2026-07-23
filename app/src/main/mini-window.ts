@@ -21,6 +21,7 @@ export interface MiniWindowDeps {
   fs: { readFileSync(p: string): string; writeFileSync(p: string, s: string): void; existsSync(p: string): boolean }
   screenApi: { getCursorScreenPoint(): { x: number; y: number } }
   setQuitting: (v: boolean) => void
+  isQuitting: () => boolean
 }
 
 export class MiniWindow {
@@ -32,6 +33,7 @@ export class MiniWindow {
   private fs: MiniWindowDeps['fs']
   private screenApi: MiniWindowDeps['screenApi']
   private setQuitting: (v: boolean) => void
+  private isQuitting: () => boolean
   private mouseInterval: NodeJS.Timeout | null = null
 
   constructor(deps: MiniWindowDeps) {
@@ -40,6 +42,7 @@ export class MiniWindow {
     this.fs = deps.fs
     this.screenApi = deps.screenApi
     this.setQuitting = deps.setQuitting
+    this.isQuitting = deps.isQuitting
 
     const saved = readWindowState(this.statePath, this.fs)
     let bounds: Rectangle = { x: 100, y: 100, width: 180, height: 56 }
@@ -64,7 +67,7 @@ export class MiniWindow {
     this.win.loadFile(deps.rendererIndexPath)
 
     this.win.on('close', (e) => {
-      if (!this.setQuitting) return
+      if (this.isQuitting()) return
       e.preventDefault()
       this.hide()
     })
