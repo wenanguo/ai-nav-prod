@@ -9,8 +9,12 @@ import {
   type WindowState,
 } from './multi-window-state.js'
 
-const SNAP_THRESHOLD = 10
-const HIDDEN_THICKNESS = 4
+import {
+  computeHiddenBounds,
+  restoreBounds,
+  snapSide,
+} from './mini-window-geometry.js'
+
 const ANIMATION_MS = 300
 
 export interface MiniWindowDeps {
@@ -107,31 +111,14 @@ export class MiniWindow {
   }
 
   private maybeSnap(): void {
-    const b = this.win.getBounds()
-    // Top/bottom intentionally NOT snapped.
-    const nearestLeft = this.nearestDisplaySide(b, 'left')
-    const nearestRight = this.nearestDisplaySide(b, 'right')
-    if (nearestLeft !== null && nearestLeft < SNAP_THRESHOLD) this.startHideAnimation('left')
-    else if (nearestRight !== null && nearestRight < SNAP_THRESHOLD) this.startHideAnimation('right')
-  }
-
-  private nearestDisplaySide(b: Rectangle, side: 'left' | 'right'): number | null {
-    let best: number | null = null
-    for (const d of this.displays) {
-      const db = d.bounds
-      // Find display whose vertical span overlaps the window's vertical span.
-      const overlapsY = b.y < db.y + db.height && b.y + b.height > db.y
-      if (!overlapsY) continue
-      const distance = side === 'left' ? Math.abs(b.x - db.x) : Math.abs((b.x + b.width) - (db.x + db.width))
-      if (best === null || distance < best) best = distance
-    }
-    return best
+    const side = snapSide(this.win.getBounds(), this.displays)
+    if (side) this.startHideAnimation(side)
   }
 
   startHideAnimation(side: 'left' | 'right'): void {
     this.hiddenSide = side
     this.startCursorWatcher()
-    const target = this.computeHiddenBounds(side)
+    const target = computeHiddenBounds(this.win.getBounds(), side)
     const start = this.win.getBounds()
     const startedAt = Date.now()
     const tick = () => {
@@ -147,19 +134,10 @@ export class MiniWindow {
     tick()
   }
 
-  private computeHiddenBounds(side: 'left' | 'right'): Rectangle {
-    const b = this.win.getBounds()
-    if (side === 'left') return { x: b.x - (b.width - HIDDEN_THICKNESS), y: b.y, width: HIDDEN_THICKNESS, height: b.height }
-    return { x: b.x + (b.width - HIDDEN_THICKNESS), y: b.y, width: HIDDEN_THICKNESS, height: b.height }
-  }
-
   private restoreFromHidden(): void {
     if (!this.hiddenSide) return
-    const b = this.win.getBounds()
-    const target = this.hiddenSide === 'left'
-      ? { x: b.x + (b.width - HIDDEN_THICKNESS), width: 180 }
-      : { x: b.x - (b.width - HIDDEN_THICKNESS), width: 180 }
-    this.win.setBounds({ x: target.x, y: b.y, width: 180, height: b.height })
+    const target = restoreBounds(this.win.getBounds(), this.hiddenSide)
+    this.win.setBounds(target)
     this.win.setIgnoreMouseEvents(false)
     this.hiddenSide = null
     this.stopCursorWatcher()
