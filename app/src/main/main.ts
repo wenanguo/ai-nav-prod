@@ -18,6 +18,8 @@ let mini: MiniWindow | null = null
 let mode: Mode = 'detail'
 let tray: AppTray | null = null
 let quitting = false
+let lastQuotas: import('../core/quota.js').ModelQuota[] = []
+let lastViews: import('../core/status-machine.js').SessionView[] = []
 
 function createMainWindow(): void {
   mainWin = new BrowserWindow({
@@ -61,6 +63,10 @@ function switchMode(target: 'detail' | 'mini'): void {
     : p.miniVisible ? 'mini' : 'both-hidden'
   if (p.detailVisible) mainWin?.show(); else mainWin?.hide()
   if (p.miniVisible) mini?.show(); else mini?.hide()
+  if (mini?.win?.isVisible()) {
+    sendAll('quota:update', lastQuotas)
+    sendAll('sessions:update', lastViews)
+  }
 }
 
 app.whenReady().then(() => {
@@ -93,8 +99,6 @@ app.whenReady().then(() => {
   const quotaPoller = new QuotaPoller()
   const statusWatcher = new StatusWatcher()
   const notifier = new Notifier()
-  let lastQuotas: import('../core/quota.js').ModelQuota[] = []
-  let lastViews: import('../core/status-machine.js').SessionView[] = []
 
   mainWin?.webContents.once('did-finish-load', () => {
     quotaPoller.start((data) => {
