@@ -22,8 +22,7 @@
     --busy: #34d399;      /* 绿 工作中 */
     --waiting: #fbbf24;   /* 黄 等待 */
     --error: #f87171;     /* 红 错误 */
-    --completed: #60a5fa; /* 蓝 完成 */
-    --idle: #4a5568;      /* 灰 空闲 */
+    --idle: #3fb950;      /* 绿 空闲/完成(completed 已并入 idle) */
 
     --font-display: 'Space Grotesk', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
@@ -128,7 +127,6 @@
   .s-busy .stripe { background: var(--busy); box-shadow: 0 0 10px var(--busy); }
   .s-waiting .stripe { background: var(--waiting); box-shadow: 0 0 10px var(--waiting); }
   .s-error .stripe { background: var(--error); box-shadow: 0 0 10px var(--error); }
-  .s-completed .stripe { background: var(--completed); box-shadow: 0 0 10px var(--completed); }
 
   .s-info { min-width: 0; }
   .s-name {
@@ -158,8 +156,6 @@
   .b-waiting .dot { background: var(--waiting); }
   .b-error { background: rgba(248,113,113,0.12); color: var(--error); }
   .b-error .dot { background: var(--error); }
-  .b-completed { background: rgba(96,165,250,0.12); color: var(--completed); }
-  .b-completed .dot { background: var(--completed); }
   .b-idle { background: rgba(74,85,104,0.15); color: var(--text-dim); }
   .b-idle .dot { background: var(--idle); }
 
@@ -256,7 +252,7 @@
     <!-- 下:Token Plan -->
     <div class="panel">
       <div class="panel-head">
-        <h2 style="--busy:var(--completed)">Token Plan · MiniMax</h2>
+        <h2 style="--busy:var(--idle)">Token Plan · MiniMax</h2>
         <span class="count">区间配额 · 按已用量着色</span>
       </div>
       <div class="quota" id="quota">
@@ -270,7 +266,7 @@
 
   </div>
 
-  <div class="foot">关窗不退出,常驻托盘 · 托盘颜色 = 全局状态(红 工作中 / 黄 等待 / 蓝 完成 / 灰 空闲)</div>
+  <div class="foot">关窗不退出,常驻托盘 · 托盘颜色 = 全局状态(红 工作中 / 黄 等待 / 绿 空闲+完成 / 灰 无会话)</div>
 
 <script type="module" src="./app.js"></script>
 </body>

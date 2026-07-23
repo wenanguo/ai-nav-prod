@@ -1,5 +1,5 @@
 export type SessionState = 'busy' | 'waiting-persistent' | 'waiting-buffered' | 'completed'
-export type DisplayStatus = 'busy' | 'waiting' | 'error' | 'completed' | 'idle'
+export type DisplayStatus = 'busy' | 'waiting' | 'error' | 'idle'
 
 export interface SessionEvent {
   sessionId: string
@@ -22,7 +22,7 @@ export const BUFFER_MS = 3000
 export const STALE_MS = 300000
 
 const PRIORITY: Record<DisplayStatus, number> = {
-  error: 0, waiting: 1, busy: 2, completed: 3, idle: 4,
+  error: 0, waiting: 1, busy: 2, idle: 3,
 }
 
 function latestPerSession(events: SessionEvent[]): SessionEvent[] {
@@ -47,7 +47,8 @@ export function resolveSessions(events: SessionEvent[], now: number): SessionVie
       case 'error': status = 'error'; break
       case 'waiting-persistent': status = 'waiting'; break
       case 'waiting-buffered': status = age >= BUFFER_MS ? 'idle' : 'waiting'; break
-      case 'completed': status = 'completed'; break
+      case 'completed': status = 'idle' // 已完成合并到空闲;同一灯色(绿)代表无活动
+        break
       default: status = 'idle'
     }
     out.push({

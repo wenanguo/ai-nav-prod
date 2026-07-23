@@ -55,12 +55,12 @@ it('error maps to error', () => {
   expect(v[0].status).toBe('error')
 })
 
-it('completed persists past old 10s TTL, shows completed', () => {
+it('completed persists past old 10s TTL, shows idle (merged with idle)', () => {
   const within = resolveSessions([ev({ state: 'completed', timestamp: 1000 })], 1000 + 5000)
-  expect(within[0].status).toBe('completed')
+  expect(within[0].status).toBe('idle')
   const pastTtl = resolveSessions([ev({ state: 'completed', timestamp: 1000 })], 1000 + 15000)
   expect(pastTtl).toHaveLength(1)
-  expect(pastTtl[0].status).toBe('completed')
+  expect(pastTtl[0].status).toBe('idle')
 })
 
 it('completed dropped only after stale (>5min)', () => {

@@ -3,7 +3,7 @@ import type { DisplayStatus } from '../core/status-machine.js'
 
 const COLOR: Record<DisplayStatus, string> = {
   busy: '#34d399', waiting: '#fbbf24', error: '#f87171',
-  completed: '#60a5fa', idle: '#4a5568',
+  idle: '#3fb950',
 }
 
 function dotIcon(hex: string): NativeImage {

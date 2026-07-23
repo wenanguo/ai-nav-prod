@@ -1,12 +1,12 @@
 // app/renderer/mini.ts
 import { pickMostUrgent } from '../src/core/model-picker.js'
 
-type Status = 'idle' | 'busy' | 'waiting' | 'completed' | 'error'
+type Status = 'idle' | 'busy' | 'waiting' | 'error'
 
 function setLight(on: Status) {
   const ids = ['g', 'y', 'r'] as const
   const map: Record<Status, 'g' | 'y' | 'r' | null> = {
-    idle: 'g', busy: 'r', waiting: 'y', completed: null, error: 'r',
+    idle: 'g', busy: 'r', waiting: 'y', error: 'r',
   }
   const active = map[on]
   for (const k of ids) {
@@ -96,7 +96,7 @@ document.addEventListener('mouseup', () => {
 
 function computeGlobal(views: { status: Status }[]): Status {
   if (!views.length) return 'idle'
-  const order: Status[] = ['error', 'waiting', 'busy', 'completed', 'idle']
+  const order: Status[] = ['error', 'waiting', 'busy', 'idle']
   for (const s of order) if (views.some(v => v.status === s)) return s
   return 'idle'
 }

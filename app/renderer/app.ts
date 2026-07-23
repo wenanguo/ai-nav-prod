@@ -5,7 +5,7 @@ interface ModelQuota {
 }
 interface SessionView {
   sessionId: string; cwd: string; name: string
-  status: 'busy' | 'waiting' | 'error' | 'completed' | 'idle'; lastActivityMs: number
+  status: 'busy' | 'waiting' | 'error' | 'idle'; lastActivityMs: number
 }
 declare global {
   interface Window {
@@ -18,7 +18,7 @@ declare global {
 
 const NAME_ZH: Record<string, string> = { general: '通用', video: '视频', image: '图像' }
 const STATUS_ZH: Record<SessionView['status'], string> = {
-  busy: '工作中', waiting: '等待确认', error: '出错', completed: '已完成', idle: '空闲',
+  busy: '工作中', waiting: '等待确认', error: '出错', idle: '空闲',
 }
 
 function usedPct(remaining: number): number { return 100 - remaining }

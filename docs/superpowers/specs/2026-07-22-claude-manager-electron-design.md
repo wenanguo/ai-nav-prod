@@ -79,7 +79,7 @@ Setup Hooks 把钩子注册到 `~/.claude/settings.json` 的 `hooks` 段（**合
 | `PreToolUse` | `busy` | 红:执行工具中(持续) |
 | `PreToolUse`（工具=AskUserQuestion 等询问类） | `waiting-persistent` | 黄:等你确认,**不倒计时**,直到回复 |
 | `Stop` | `waiting-buffered` | 黄:本轮结束,**启动 3 秒倒计时** |
-| `SessionEnd`（若可用） | `completed` | 蓝:任务结束 |
+| `SessionEnd`（若可用） | `completed` | 绿:任务结束(并入 idle) |
 
 每个钩子把 `{sessionId, cwd, name, state, timestamp}` 写进 `~/.claude-manager/sessions/<会话ID>.json`。钩子脚本跨平台（Windows `.cmd` / *nix `.sh`），逻辑极简：拿会话信息 → 写一个 JSON 文件。
 
@@ -91,11 +91,11 @@ Setup Hooks 把钩子注册到 `~/.claude/settings.json` 的 `hooks` 段（**合
 - 收到 `waiting-buffered`（Stop）→ 黄灯 + **3 秒倒计时**；3 秒内来新 `busy` → 取消、回红；3 秒到 → 转 `idle` 绿灯。**这是防抖核心**,避免 Agent 思考间隙灯狂闪。
 - 收到 `waiting-persistent`（AskUserQuestion）→ 持续黄灯,直到该会话有新事件。
 
-**多会话合并优先级**：`error > waiting > busy > completed > idle` → 决定托盘全局颜色。
+**多会话合并优先级**：`error > waiting > busy > idle` → 决定托盘全局颜色。
 
 **自愈清理规则**（借鉴 Code Light,抽进纯函数；2026-07-22 修订为「空闲/完成会话常驻显示」）：
 - **唯一移除规则**：>5min 无新事件 → 删除会话,所有状态一视同仁。
-- **completed**：已去掉 10s TTL。常驻显示 `status='completed'`,同样只受 5min stale 约束（开着但本轮已完成的会话不应突然消失,用户多窗口场景）。
+- **completed**：已去掉 10s TTL。常驻显示 `status='idle'`（completed 语义合并到空闲,共用绿灯),同样只受 5min stale 约束（开着但本轮已完成的会话不应突然消失,用户多窗口场景）。
 - **waiting-buffered**：age>=3s 仍映射为 `status='idle'`（3 秒缓冲防抖保留),但 idle 的 view **正常产出、不被丢弃**,常驻显示。
 - **waiting-persistent**：**豁免 stale**（真在等用户确认,可能等很久,不该 5min 消失）；其余状态一视同仁走 5min stale。
 
@@ -113,7 +113,7 @@ Setup Hooks 把钩子注册到 `~/.claude/settings.json` 的 `hooks` 段（**合
 
 **布局与视觉已由原型确定**（见 `prototype-claude-manager.html`）：**深色仪表盘风格,上下分区同屏**——上半区 Claude 会话,下半区 Token Plan。等宽字体做数据列,会话卡片左侧用状态色发光光带一眼标出优先项。
 
-- **Claude 会话面板**（上）：列出每个活跃会话——名字、pid、项目目录(cwd)、状态徽标、多久没动/完成于。状态配色与托盘一致（红=工作中 / 黄=等待 / 绿=空闲 / 蓝=完成 / 灰=无会话）。按优先级排序（等待、错误排前面）。
+- **Claude 会话面板**（上）：列出每个活跃会话——名字、pid、项目目录(cwd)、状态徽标、多久没动/完成于。状态配色与托盘一致（红=工作中 / 黄=等待 / 绿=空闲+完成 / 灰=无会话）。按优先级排序（等待、错误排前面）。
 - **Token Plan 面板**（下）：各模型中文名+原名、已用量进度条、三色着色（<50 绿/50–80 黄/>80 红）、区间用量、重置倒计时。
 
 关窗口不退出（拦截 `close`,隐藏到托盘）。
@@ -123,8 +123,7 @@ Setup Hooks 把钩子注册到 `~/.claude/settings.json` 的 `hooks` 段（**合
 - 彩色圆点,颜色 = 全局状态合并结果：
   - 红 = busy（工作中）
   - 黄 = waiting（等待）
-  - 绿 = idle（空闲）
-  - 蓝 = completed（完成,常驻显示直到 5min 无活动）
+  - 绿 = idle（空闲,completed 已并入,常驻显示直到 5min 无活动）
   - 灰 = 无会话
 - 悬停 tooltip：全局状态 + 活跃会话数 + 最后更新时间。
 - 菜单：显示/隐藏主窗口、安装钩子(Setup Hooks)、开机自启(可选)、退出。
