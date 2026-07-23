@@ -68,19 +68,24 @@ document.getElementById('b-detail')!.addEventListener('click', () => cm.switchTo
 document.getElementById('b-quit')!.addEventListener('click', () => cm.quit())
 
 // Drag — mousedown on non-control surfaces; bubble dx/dy up to main via IPC.
+// Use screenX/screenY (not clientX), because we setPosition on the main
+// process: as soon as the window moves, the cursor is no longer "inside"
+// the window from clientX's frame, and the deltas become discontinuous.
+// screenX/Y remain anchored to the physical screen, so dx/dy track the
+// real cursor motion regardless of how the window was repositioned.
 let dragging = false
 let lastX = 0, lastY = 0
 document.addEventListener('mousedown', (e) => {
   const tgt = e.target as HTMLElement
   if (tgt.closest('.ctrl')) return
   dragging = true
-  lastX = e.clientX; lastY = e.clientY
+  lastX = e.screenX; lastY = e.screenY
   cm.dragStart()
 })
 document.addEventListener('mousemove', (e) => {
   if (!dragging) return
-  const dx = e.clientX - lastX, dy = e.clientY - lastY
-  lastX = e.clientX; lastY = e.clientY
+  const dx = e.screenX - lastX, dy = e.screenY - lastY
+  lastX = e.screenX; lastY = e.screenY
   cm.moveWindow(dx, dy)
 })
 document.addEventListener('mouseup', () => {
