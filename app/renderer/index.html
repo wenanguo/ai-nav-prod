@@ -19,13 +19,18 @@
     --text-dim: #7d8aa0;
     --text-faint: #4a5568;
 
-    --busy: #34d399;      /* 绿 工作中 */
+    --busy: #f87171;      /* 红 工作中(闪烁) */
     --waiting: #fbbf24;   /* 黄 等待 */
     --error: #f87171;     /* 红 错误 */
     --idle: #3fb950;      /* 绿 空闲/完成(completed 已并入 idle) */
 
     --font-display: 'Space Grotesk', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  @keyframes busy-blink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.35; }
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -60,6 +65,7 @@
     width: 10px; height: 10px; border-radius: 50%;
     background: var(--busy);
     box-shadow: 0 0 12px var(--busy);
+    animation: busy-blink 1s ease-in-out infinite;
   }
   .brand h1 {
     font-size: 15px; font-weight: 600; letter-spacing: 0.02em;
@@ -142,7 +148,7 @@
     align-self: stretch; border-radius: 3px;
     background: var(--idle);
   }
-  .s-busy .stripe { background: var(--busy); box-shadow: 0 0 10px var(--busy); }
+  .s-busy .stripe { background: var(--busy); box-shadow: 0 0 10px var(--busy); animation: busy-blink 1s ease-in-out infinite; }
   .s-waiting .stripe { background: var(--waiting); box-shadow: 0 0 10px var(--waiting); }
   .s-error .stripe { background: var(--error); box-shadow: 0 0 10px var(--error); }
 
@@ -168,7 +174,7 @@
     white-space: nowrap;
   }
   .badge .dot { width: 6px; height: 6px; border-radius: 50%; }
-  .b-busy { background: rgba(52,211,153,0.12); color: var(--busy); }
+  .b-busy { background: rgba(52,211,153,0.12); color: var(--busy); animation: busy-blink 1s ease-in-out infinite; }
   .b-busy .dot { background: var(--busy); }
   .b-waiting { background: rgba(251,191,36,0.12); color: var(--waiting); }
   .b-waiting .dot { background: var(--waiting); }

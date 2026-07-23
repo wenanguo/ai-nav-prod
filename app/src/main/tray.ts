@@ -2,7 +2,7 @@ import { Tray, Menu, nativeImage, type NativeImage } from 'electron'
 import type { DisplayStatus } from '../core/status-machine.js'
 
 const COLOR: Record<DisplayStatus, string> = {
-  busy: '#34d399', waiting: '#fbbf24', error: '#f87171',
+  busy: '#f87171', waiting: '#fbbf24', error: '#f87171',
   idle: '#3fb950',
 }
 

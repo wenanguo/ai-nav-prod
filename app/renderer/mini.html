@@ -21,7 +21,11 @@
     #lights .bulb { width: 8px; height: 8px; border-radius: 50%; background: #1c2128; }
     #lights .bulb.on.g { background: #3fb950; box-shadow: 0 0 4px #3fb950; }
     #lights .bulb.on.y { background: #d29922; box-shadow: 0 0 4px #d29922; }
-    #lights .bulb.on.r { background: #f85149; box-shadow: 0 0 4px #f85149; }
+    #lights .bulb.on.r { background: #f85149; box-shadow: 0 0 4px #f85149; animation: busy-blink 1s ease-in-out infinite; }
+    @keyframes busy-blink {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.5; }
+    }
     #quota .bar { background: #1c2128; height: 6px; border-radius: 3px; overflow: hidden; }
     #quota .fill { height: 100%; transition: width .3s ease; }
     #quota .row { display: flex; justify-content: space-between; font-size: 10px; }
