@@ -41,11 +41,13 @@ export function isOnAnyDisplay(
   bounds: { x: number; y: number; width: number; height: number },
   displays: DisplayLike[],
 ): boolean {
+  const cx = bounds.x + bounds.width / 2
+  const cy = bounds.y + bounds.height / 2
   for (const d of displays) {
     const b = d.bounds
-    const intersectsX = bounds.x < b.x + b.width && bounds.x + bounds.width > b.x
-    const intersectsY = bounds.y < b.y + b.height && bounds.y + bounds.height > b.y
-    if (intersectsX && intersectsY) return true
+    const containsX = cx >= b.x && cx <= b.x + b.width
+    const containsY = cy >= b.y && cy <= b.y + b.height
+    if (containsX && containsY) return true
   }
   return false
 }
