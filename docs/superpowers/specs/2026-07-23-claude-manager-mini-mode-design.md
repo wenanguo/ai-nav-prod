@@ -19,7 +19,7 @@
 - **进出方式 = 托盘菜单切换**（`Mini 模式` / `详细模式` 互斥）。
 - **常驻行为**：无边框 + 置顶 + 可拖动 + 贴边自动隐藏（完整实现）。
 - **拖动**：抓标题栏或非交互区拖动；位置持久化（跨重启保留）。
-- **贴边隐藏**：拖到屏边（任一边 <10px），松手即进入隐藏态，窗口滑出仅留 4px 边线；鼠标移到边线则滑入。
+- **贴边隐藏**：拖到屏幕**左边或右边**（任一边 <10px），松手即进入隐藏态，窗口滑出仅留 4px 边线；鼠标移到边线则滑入。**顶/底边不触发贴边**。
 
 ## 架构：在现有双进程上加第二个 BrowserWindow
 
@@ -111,8 +111,8 @@ new BrowserWindow({
 - Mini 窗口 webContents 启用 `webPreferences.preload` 注入一个 IPC：`request-move-window: { dx, dy }`——渲染端响应 mousedown/move 把增量发给主进程，主进程 `win.setPosition(x+dx, y+dy)`。这样 Electron 的 native drag（需要 frame:true）我们就不依赖了。
 
 **贴边自动隐藏**（核心交互）：
-- 拖动结束（mouseup 或失去焦点）→ 主进程 `win.getBounds()`，若任一边距屏边 <10px：
-  - 计算「贴边方向」（左/右/上/下）。
+- 拖动结束（mouseup 或失去焦点）→ 主进程 `win.getBounds()`，若**左边或右边**距屏边 <10px：
+  - 计算「贴边方向」（左/右）。**顶/底边不触发贴边**（避免横长窗口贴顶/底视觉违和）——松手后 mini 弹回不贴边状态。
   - 隐藏动画：tween 300ms 把窗口位置滑到只剩 4px 边线露出。
   - 状态进入「hidden」：`win.setIgnoreMouseEvents(true)`（鼠标穿透那条边线除外） + 启动边缘 hot-zone 检测。
 - 边缘 hot-zone：mini 注册一个全局 `mouseMove` 监听（用 `screen.getCursorScreenPoint()`），鼠标进入那条 4px 边线所在的屏幕边区域内 → 滑出窗口恢复原位 + 取消 `setIgnoreMouseEvents`。
