@@ -12,6 +12,7 @@ declare global {
     claudeManager: {
       onQuota: (cb: (d: ModelQuota[] | { error: string }) => void) => void
       onSessions: (cb: (d: SessionView[]) => void) => void
+      switchToMini: () => void
     }
   }
 }
@@ -108,5 +109,9 @@ function renderQuota(data: ModelQuota[] | { error: string }): void {
 
 window.claudeManager.onSessions(renderSessions)
 window.claudeManager.onQuota(renderQuota)
+
+document.getElementById('btn-mini')?.addEventListener('click', () => {
+  window.claudeManager.switchToMini()
+})
 
 export {}

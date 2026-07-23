@@ -74,6 +74,24 @@
   }
   .topbar-meta .val { color: var(--text); }
 
+  .topbar-btn {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .topbar-btn:hover {
+    color: var(--text);
+    border-color: var(--line-bright);
+    background: var(--bg-card-hover);
+  }
+
   /* 主布局:上下分区 */
   .layout { display: flex; flex-direction: column; gap: 16px; }
 
@@ -233,6 +251,7 @@
       <span>活跃会话 <span class="val" id="session-count">0</span></span>
       <span>全局状态 <span class="val" id="global-status" style="color:var(--idle)">● 空闲</span></span>
       <span>刷新于 <span class="val" id="updated-at">—</span></span>
+      <button class="topbar-btn" id="btn-mini" title="切换到 Mini 模式">Mini 模式</button>
     </div>
   </div>
 

@@ -90,6 +90,7 @@ app.whenReady().then(() => {
   ipcMain.on('mini:move-by', (_e, { dx, dy }) => { mini?.moveBy(dx, dy) })
   ipcMain.on('mini:hide', () => { switchMode('detail') })
   ipcMain.on('mini:switch-to-detail', () => { switchMode('detail') })
+  ipcMain.on('detail:switch-to-mini', () => { switchMode('mini') })
   ipcMain.on('mini:quit', () => { quitting = true; mini?.dispose(); app.quit() })
   ipcMain.on('mini:drag-start', () => { mini?.onDragStart() })
   ipcMain.on('mini:drag-end', () => { mini?.onMouseUp() })
