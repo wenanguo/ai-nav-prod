@@ -9,6 +9,6 @@ export interface ModelQuotaRef {
 export function pickMostUrgent(quotas: ModelQuotaRef[]): ModelQuotaRef | null {
   if (!quotas.length) return null
   return quotas.reduce((a, b) =>
-    a.intervalRemainingPct <= b.intervalRemainingPct ? a : b
+    a.intervalRemainingPct < b.intervalRemainingPct ? a : b
   )
 }
