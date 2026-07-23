@@ -36,6 +36,10 @@
     #quota .fill.f-yellow { background: #d29922; }
     #quota .fill.f-red { background: #f85149; }
     #quota .reset { font-size: 10px; color: var(--text-dim); font-family: ui-monospace monospace; }
+    #quota .pct { font-size: 10px; font-family: var(--font-mono); margin: 0 4px; }
+    #quota .pct.f-green { color: #3fb950; }
+    #quota .pct.f-yellow { color: #d29922; }
+    #quota .pct.f-red { color: #f85149; }
   </style>
 </head>
 <body>
@@ -52,7 +56,11 @@
       </div>
       <div id="quota">
         <div class="bar"><div class="fill" id="q-fill" style="width:0%"></div></div>
-        <div class="row"><span id="q-name">—</span><span class="reset" id="q-reset">—</span></div>
+        <div class="row">
+          <span id="q-name">—</span>
+          <span class="pct" id="q-pct">—%</span>
+          <span class="reset" id="q-reset">—</span>
+        </div>
       </div>
     </div>
   </div>

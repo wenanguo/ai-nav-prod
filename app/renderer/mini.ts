@@ -34,6 +34,7 @@ function usedStatus(u: number): 'green' | 'yellow' | 'red' {
 function renderQuota(data: unknown) {
   const fill = document.getElementById('q-fill')!
   const nameEl = document.getElementById('q-name')!
+  const pctEl = document.getElementById('q-pct')!
   const resetEl = document.getElementById('q-reset')!
   const formatReset = (ms: number | undefined) => {
     if (!(ms && ms > 0)) return '—'
@@ -43,14 +44,16 @@ function renderQuota(data: unknown) {
     return s + 's'
   }
   if (!Array.isArray(data) || data.length === 0) {
-    fill.style.width = '0%'; nameEl.textContent = '—'; resetEl.textContent = '—'; return
+    fill.style.width = '0%'; nameEl.textContent = '—'; pctEl.textContent = '—%'; pctEl.className = 'pct'; resetEl.textContent = '—'; return
   }
   const urgent = pickMostUrgent(data as { name: string; intervalRemainingPct: number; intervalResetMs: number }[])
-  if (!urgent) { fill.style.width = '0%'; nameEl.textContent = '—'; resetEl.textContent = '—'; return }
+  if (!urgent) { fill.style.width = '0%'; nameEl.textContent = '—'; pctEl.textContent = '—%'; pctEl.className = 'pct'; resetEl.textContent = '—'; return }
   const p = usedPct(urgent.intervalRemainingPct)
   const st = usedStatus(p)
   fill.className = 'fill f-' + st
   nameEl.textContent = urgent.name
+  pctEl.textContent = p + '%'
+  pctEl.className = 'pct f-' + st
   resetEl.textContent = formatReset(urgent.intervalResetMs)
   fill.style.width = p + '%'
 }
