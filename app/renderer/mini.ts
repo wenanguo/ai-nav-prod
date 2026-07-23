@@ -1,0 +1,97 @@
+// app/renderer/mini.ts
+import { pickMostUrgent } from '../src/core/model-picker.js'
+
+type Status = 'idle' | 'busy' | 'waiting' | 'completed' | 'error'
+
+function setLight(on: Status) {
+  const ids = ['g', 'y', 'r'] as const
+  const map: Record<Status, 'g' | 'y' | 'r' | null> = {
+    idle: 'g', busy: 'r', waiting: 'y', completed: null, error: 'r',
+  }
+  const active = map[on]
+  for (const k of ids) {
+    const el = document.getElementById('L-' + k)
+    if (!el) continue
+    el.classList.toggle('on', k === active)
+  }
+  document.getElementById('t-status')!.textContent = on
+  document.getElementById('t-dot')!.style.background =
+    on === 'busy' || on === 'error' ? '#f85149' :
+    on === 'waiting' ? '#d29922' :
+    on === 'idle' ? '#3fb950' : '#484f58'
+}
+
+function setCount(n: number) {
+  document.getElementById('t-count')!.textContent = String(n) + (n ? '会话' : '')
+}
+
+function usedPct(remaining: number) { return Math.max(0, Math.min(100, 100 - remaining)) }
+
+function colorClass(p: number) { return p >= 80 ? 'r' : p >= 50 ? 'y' : 'g' }
+
+function renderQuota(data: unknown) {
+  const fill = document.getElementById('q-fill')!
+  const pctEl = document.getElementById('q-pct')!
+  const nameEl = document.getElementById('q-name')!
+  if (!Array.isArray(data) || data.length === 0) {
+    fill.style.width = '0%'; pctEl.textContent = '—%'; nameEl.textContent = '—'; return
+  }
+  const urgent = pickMostUrgent(data as { name: string; intervalRemainingPct: number }[])
+  if (!urgent) { fill.style.width = '0%'; pctEl.textContent = '—%'; nameEl.textContent = '—'; return }
+  const p = usedPct(urgent.intervalRemainingPct)
+  const cls = colorClass(p)
+  fill.className = 'fill ' + cls
+  pctEl.className = 'pct ' + cls
+  pctEl.textContent = p + '%'
+  nameEl.textContent = urgent.name
+  fill.style.width = p + '%'
+}
+
+// The `claudeManager` global is declared in renderer/app.ts (narrow type);
+// mini uses the wider preload surface via a local `any` alias to avoid a
+// conflicting `declare global` augmentation in the same TS program.
+const cm = (window as any).claudeManager
+
+// Subscribe IPC
+cm.onSessions((views: { status: Status }[]) => {
+  const merged = (window as any).mergeGlobalStatus
+    ? (window as any).mergeGlobalStatus(views)
+    : computeGlobal(views)
+  setLight(merged as Status)
+  setCount(views.length)
+})
+cm.onQuota(renderQuota)
+
+// Buttons
+document.getElementById('b-hide')!.addEventListener('click', () => cm.hideMini())
+document.getElementById('b-detail')!.addEventListener('click', () => cm.switchToDetail())
+document.getElementById('b-quit')!.addEventListener('click', () => cm.quit())
+
+// Drag — mousedown on non-control surfaces; bubble dx/dy up to main via IPC.
+let dragging = false
+let lastX = 0, lastY = 0
+document.addEventListener('mousedown', (e) => {
+  const tgt = e.target as HTMLElement
+  if (tgt.closest('.ctrl')) return
+  dragging = true
+  lastX = e.clientX; lastY = e.clientY
+  cm.dragStart()
+})
+document.addEventListener('mousemove', (e) => {
+  if (!dragging) return
+  const dx = e.clientX - lastX, dy = e.clientY - lastY
+  lastX = e.clientX; lastY = e.clientY
+  cm.moveWindow(dx, dy)
+})
+document.addEventListener('mouseup', () => {
+  if (!dragging) return
+  dragging = false
+  cm.dragEnd()
+})
+
+function computeGlobal(views: { status: Status }[]): Status {
+  if (!views.length) return 'idle'
+  const order: Status[] = ['error', 'waiting', 'busy', 'completed', 'idle']
+  for (const s of order) if (views.some(v => v.status === s)) return s
+  return 'idle'
+}

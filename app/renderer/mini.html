@@ -1,2 +1,54 @@
 <!doctype html>
-<html><body><div>placeholder — replaced in Task 6</div></body></html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8" />
+  <title>Claude Mini</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #0a0e14; color: #c9d1d9;
+      font: 11px/1.2 ui-monospace, "Cascadia Mono", Consolas, monospace;
+      user-select: none; overflow: hidden; height: 100%; }
+    #root { width: 180px; height: 56px; padding: 4px 6px; box-sizing: border-box;
+      display: grid; grid-template-rows: 16px 1fr; row-gap: 2px; }
+    #title { display: flex; align-items: center; justify-content: space-between;
+      font-size: 10px; color: #8b949e; }
+    #title .left { display: flex; gap: 4px; align-items: center; }
+    #title .dot { width: 6px; height: 6px; border-radius: 50%; background: #484f58; }
+    #title .ctrl { display: flex; gap: 4px; }
+    #title .ctrl span { cursor: pointer; padding: 0 3px; }
+    #title .ctrl span:hover { color: #58a6ff; }
+    #body { display: grid; grid-template-columns: 18px 1fr; column-gap: 6px; align-items: center; }
+    #lights { display: flex; flex-direction: column; gap: 1px; }
+    #lights .bulb { width: 8px; height: 8px; border-radius: 50%; background: #1c2128; }
+    #lights .bulb.on.g { background: #3fb950; box-shadow: 0 0 4px #3fb950; }
+    #lights .bulb.on.y { background: #d29922; box-shadow: 0 0 4px #d29922; }
+    #lights .bulb.on.r { background: #f85149; box-shadow: 0 0 4px #f85149; }
+    #quota .bar { background: #1c2128; height: 6px; border-radius: 3px; overflow: hidden; }
+    #quota .fill { height: 100%; transition: width .3s ease; }
+    #quota .row { display: flex; justify-content: space-between; font-size: 10px; }
+    #quota .fill.g { background: #3fb950; }
+    #quota .fill.y { background: #d29922; }
+    #quota .fill.r { background: #f85149; }
+    #quota .pct.g { color: #3fb950; } #quota .pct.y { color: #d29922; } #quota .pct.r { color: #f85149; }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div id="title">
+      <div class="left"><span class="dot" id="t-dot"></span><span id="t-status">—</span><span id="t-count">0</span></div>
+      <div class="ctrl"><span id="b-hide" title="隐藏到托盘">─</span><span id="b-detail" title="详细模式">↗</span><span id="b-quit" title="退出">×</span></div>
+    </div>
+    <div id="body">
+      <div id="lights">
+        <div class="bulb g" id="L-g"></div>
+        <div class="bulb y" id="L-y"></div>
+        <div class="bulb r" id="L-r"></div>
+      </div>
+      <div id="quota">
+        <div class="row"><span id="q-name">—</span><span class="pct" id="q-pct">—%</span></div>
+        <div class="bar"><div class="fill" id="q-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./mini.ts"></script>
+</body>
+</html>

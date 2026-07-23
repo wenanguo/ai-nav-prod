@@ -82,6 +82,13 @@ app.whenReady().then(() => {
     () => switchMode('mini'),
     () => switchMode('detail'))
 
+  ipcMain.on('mini:move-by', (_e, { dx, dy }) => { mini?.moveBy(dx, dy) })
+  ipcMain.on('mini:hide', () => { switchMode('detail') })
+  ipcMain.on('mini:switch-to-detail', () => { switchMode('detail') })
+  ipcMain.on('mini:quit', () => { quitting = true; app.quit() })
+  ipcMain.on('mini:drag-start', () => { mini?.onDragStart() })
+  ipcMain.on('mini:drag-end', () => { mini?.onMouseUp() })
+
   const quotaPoller = new QuotaPoller()
   const statusWatcher = new StatusWatcher()
   const notifier = new Notifier()
