@@ -31,22 +31,55 @@ function fmtDur(ms: number): string {
 function fmtUsage(u: number, t: number): string { return t === 0 ? '0/0' : `${u}/${t}` }
 
 function renderSessions(views: SessionView[]): void {
-  const el = document.getElementById('sessions')!
+  const sessions = document.getElementById('sessions')!
   document.getElementById('session-count')!.textContent = `${views.length} 个活跃`
+  sessions.textContent = ''
   if (views.length === 0) {
-    el.innerHTML = '<div class="empty">未检测到会话(是否已安装钩子?)</div>'
+    const empty = document.createElement('div')
+    empty.className = 'empty'
+    empty.textContent = '未检测到会话(是否已安装钩子?)'
+    sessions.appendChild(empty)
     return
   }
-  el.innerHTML = views.map((v) => `
-    <div class="session s-${v.status}">
-      <div class="stripe"></div>
-      <div class="s-info">
-        <div class="s-name">${v.name}</div>
-        <div class="s-cwd">${v.cwd}</div>
-      </div>
-      <span class="badge b-${v.status}"><span class="dot"></span>${STATUS_ZH[v.status]}</span>
-      <div class="s-idle-time"><span class="label">活动</span>${fmtDur(v.lastActivityMs)}前</div>
-    </div>`).join('')
+  for (const v of views) {
+    const session = document.createElement('div')
+    session.className = `session s-${v.status}`
+
+    const stripe = document.createElement('div')
+    stripe.className = 'stripe'
+    session.appendChild(stripe)
+
+    const info = document.createElement('div')
+    info.className = 's-info'
+    const name = document.createElement('div')
+    name.className = 's-name'
+    name.textContent = v.name
+    const cwd = document.createElement('div')
+    cwd.className = 's-cwd'
+    cwd.textContent = v.cwd
+    info.appendChild(name)
+    info.appendChild(cwd)
+    session.appendChild(info)
+
+    const badge = document.createElement('span')
+    badge.className = `badge b-${v.status}`
+    const dot = document.createElement('span')
+    dot.className = 'dot'
+    badge.appendChild(dot)
+    badge.appendChild(document.createTextNode(STATUS_ZH[v.status]))
+    session.appendChild(badge)
+
+    const idleTime = document.createElement('div')
+    idleTime.className = 's-idle-time'
+    const label = document.createElement('span')
+    label.className = 'label'
+    label.textContent = '活动'
+    idleTime.appendChild(label)
+    idleTime.appendChild(document.createTextNode(`${fmtDur(v.lastActivityMs)}前`))
+    session.appendChild(idleTime)
+
+    sessions.appendChild(session)
+  }
 }
 
 function renderQuota(data: ModelQuota[] | { error: string }): void {
