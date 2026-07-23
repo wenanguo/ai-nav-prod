@@ -17,7 +17,8 @@
     #title .ctrl span { cursor: pointer; padding: 0 3px; }
     #title .ctrl span:hover { color: #58a6ff; }
     #body { display: grid; grid-template-columns: 1fr; column-gap: 0; align-items: center; row-gap: 4px; }
-    #lights { display: flex; flex-direction: row; gap: 5px; justify-content: center; }
+    #toprow { display: flex; align-items: center; gap: 6px; }
+    #lights { display: flex; flex-direction: row; gap: 5px; }
     #lights .bulb { width: 12px; height: 12px; border-radius: 50%; background: #1c2128; }
     #lights .bulb.on.g { background: #3fb950; box-shadow: 0 0 6px #3fb950; }
     #lights .bulb.on.y { background: #d29922; box-shadow: 0 0 6px #d29922; }
@@ -49,18 +50,18 @@
       <div class="ctrl"><span id="b-hide" title="隐藏到托盘">─</span><span id="b-detail" title="详细模式">↗</span><span id="b-quit" title="退出">×</span></div>
     </div>
     <div id="body">
-      <div id="lights">
-        <div class="bulb g" id="L-g"></div>
-        <div class="bulb y" id="L-y"></div>
-        <div class="bulb r" id="L-r"></div>
+      <div id="toprow">
+        <div id="lights">
+          <div class="bulb g" id="L-g"></div>
+          <div class="bulb y" id="L-y"></div>
+          <div class="bulb r" id="L-r"></div>
+        </div>
+        <span id="q-name">—</span>
+        <span class="pct" id="q-pct">—%</span>
+        <span class="reset" id="q-reset">—</span>
       </div>
       <div id="quota">
         <div class="bar"><div class="fill" id="q-fill" style="width:0%"></div></div>
-        <div class="row">
-          <span id="q-name">—</span>
-          <span class="pct" id="q-pct">—%</span>
-          <span class="reset" id="q-reset">—</span>
-        </div>
       </div>
     </div>
   </div>
