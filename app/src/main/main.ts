@@ -80,6 +80,10 @@ function switchMode(target: 'detail' | 'mini'): void {
   } catch { /* 写失败不影响内存中模式的正确性 */ }
 }
 
+// Bind our AppUserModelID so Windows associates taskbar entries + jump
+// lists with this app, not the bundled electron.exe.
+app.setAppUserModelId('com.something.claudemanager')
+
 app.whenReady().then(() => {
   const persistedMode: Mode = readPersistedMode(
     join(app.getPath('userData'), 'mode-state.json'),

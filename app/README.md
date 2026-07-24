@@ -28,9 +28,25 @@
 
 ## 状态与颜色
 
-- 会话:红=工作中 / 黄=等待 / 蓝=完成 / 灰=空闲;托盘取所有会话最高优先级(error>waiting>busy>completed>idle)。
+- 会话:红=工作中(呼吸闪烁) / 黄=等待 / 绿=空闲+完成 / 灰=无会话;托盘取所有会话最高优先级(error>waiting>busy>idle)。
 - Token 已用量:<50 绿 / 50–80 黄 / >80 红。
 
 ## 测试
 
     pnpm test
+
+## 打包为 Windows 安装器
+
+    pnpm pack          # NSIS: release/Claude Manager Setup x.y.z.exe
+    pnpm pack:dir      # 仅 unpacked 文件夹(快): release/win-unpacked/
+
+`pnpm pack` 跑约 5-10 分钟,首次会下载 electron 二进制(~80MB)和 NSIS。产物在 `app/release/`,约 180MB。NSIS 安装器会创建桌面 + 开始菜单快捷方式、注册到 Windows 添加/删除程序列表。
+
+### 图标
+
+`src/main/assets/icon.ico`(electron-builder 找到这个路径)是多分辨率 Windows 图标(16/32/48/64/128/256),**会嵌进 .exe**。所以安装后,Windows 任务栏 / Alt+Tab 切换器 / 最小化后的最小化预览都会显示 Claude Manager 品牌图标,不再是 OS 占位。
+
+开发模式(`pnpm dev`)用的是 `node_modules/electron/dist/electron.exe`,不能嵌入自定义图标——会临时显示 Electron 默认图标。改成打包安装版即可。
+
+修改图标:编辑 `scripts/gen-icon.mjs`,运行 `pnpm gen:icon`,再 `pnpm pack`。
+
