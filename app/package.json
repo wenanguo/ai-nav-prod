@@ -9,13 +9,14 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "dev": "electron .",
-    "build": "tsc && tsc -p tsconfig.preload.json && node -e \"const fs=require('fs');fs.mkdirSync('dist/renderer',{recursive:true});fs.mkdirSync('dist/hooks',{recursive:true});fs.copyFileSync('renderer/index.html','dist/renderer/index.html');fs.copyFileSync('hooks/set-state.mjs','dist/hooks/set-state.mjs');fs.copyFileSync('dist-preload/preload.js','dist/src/preload.cjs');fs.copyFileSync('renderer/mini.html','dist/renderer/mini.html')\""
+    "build": "tsc && tsc -p tsconfig.preload.json && node -e \"const fs=require('fs');fs.mkdirSync('dist/renderer',{recursive:true});fs.mkdirSync('dist/hooks',{recursive:true});fs.copyFileSync('renderer/index.html','dist/renderer/index.html');fs.copyFileSync('hooks/set-state.mjs','dist/hooks/set-state.mjs');fs.copyFileSync('dist-preload/preload.js','dist/src/preload.cjs');fs.copyFileSync('renderer/mini.html','dist/renderer/mini.html');fs.mkdirSync('dist/src/main/assets',{recursive:true});fs.cpSync('src/main/assets','dist/src/main/assets',{recursive:true})\""
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "electron": "^33.0.0",
+    "pngjs": "^7.0.0",
     "typescript": "^5.6.0",
-    "vitest": "^2.1.0",
-    "@types/node": "^22.0.0"
+    "vitest": "^2.1.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

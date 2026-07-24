@@ -22,9 +22,14 @@ let quitting = false
 let lastQuotas: import('../core/quota.js').ModelQuota[] = []
 let lastViews: import('../core/status-machine.js').SessionView[] = []
 
+// App-wide icon (used for both BrowserWindows so minimized + taskbar entries
+// resolve to the same brand image instead of the OS placeholder).
+const appIconPath = join(__dirname, './assets/icon-256.png')
+
 function createMainWindow(): void {
   mainWin = new BrowserWindow({
     width: 900, height: 700, backgroundColor: '#0a0e14',
+    icon: appIconPath,
     webPreferences: {
       preload: join(__dirname, '../preload.cjs'),
       contextIsolation: true, nodeIntegration: false,
@@ -87,6 +92,7 @@ app.whenReady().then(() => {
   mini = new MiniWindow({
     preloadPath: join(__dirname, '../preload.cjs'),
     rendererIndexPath: join(__dirname, '../../renderer/mini.html'),
+    iconPath: appIconPath,
     statePath: join(app.getPath('userData'), 'mini-window-state.json'),
     displays: screen.getAllDisplays(),
     fs: {

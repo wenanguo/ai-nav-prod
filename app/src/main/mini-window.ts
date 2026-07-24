@@ -21,6 +21,7 @@ export interface MiniWindowDeps {
   preloadPath: string
   statePath: string
   rendererIndexPath: string
+  iconPath: string
   displays: DisplayLike[]
   fs: { readFileSync(p: string): string; writeFileSync(p: string, s: string): void; existsSync(p: string): boolean }
   screenApi: { getCursorScreenPoint(): { x: number; y: number } }
@@ -59,6 +60,7 @@ export class MiniWindow {
 
     this.win = new BrowserWindow({
       x: bounds.x, y: bounds.y, width: 180, height: 56,
+      icon: deps.iconPath,
       frame: false, alwaysOnTop: true, skipTaskbar: true, focusable: false,
       resizable: false, minimizable: false, maximizable: false,
       hasShadow: false, transparent: false, show: false,
