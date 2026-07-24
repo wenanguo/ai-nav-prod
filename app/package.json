@@ -11,8 +11,8 @@
     "dev": "electron .",
     "build": "tsc && tsc -p tsconfig.preload.json && node -e \"const fs=require('fs');fs.mkdirSync('dist/renderer',{recursive:true});fs.mkdirSync('dist/hooks',{recursive:true});fs.copyFileSync('renderer/index.html','dist/renderer/index.html');fs.copyFileSync('hooks/set-state.mjs','dist/hooks/set-state.mjs');fs.copyFileSync('dist-preload/preload.js','dist/src/preload.cjs');fs.copyFileSync('renderer/mini.html','dist/renderer/mini.html');fs.mkdirSync('dist/src/main/assets',{recursive:true});fs.cpSync('src/main/assets','dist/src/main/assets',{recursive:true})\"",
     "gen:icon": "node scripts/gen-icon.mjs",
-    "pack": "pnpm build && electron-builder --win nsis --publish never",
-    "pack:dir": "pnpm build && electron-builder --win dir --publish never"
+    "bundle": "pnpm build && electron-builder --win nsis --publish never",
+    "bundle:dir": "pnpm build && electron-builder --win dir --publish never"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
@@ -52,7 +52,12 @@
     ],
     "win": {
       "target": [
-        { "target": "nsis", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ],
       "icon": "src/main/assets/icon.ico"
     },
@@ -68,7 +73,9 @@
       "category": "public.app-category.developer-tools"
     },
     "linux": {
-      "target": ["AppImage"],
+      "target": [
+        "AppImage"
+      ],
       "category": "Development",
       "icon": "src/main/assets/icon.png"
     },
